@@ -15,7 +15,7 @@ export default function Header() {
             its own line below this row, instead of needing separate
             markup for "menu closed" vs "menu open" layouts. */}
         <div className="flex min-h-16 flex-wrap items-center justify-between py-[10px]">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" className="flex min-h-11 items-center gap-2">
             {/* rounded-[8px], not the usual button radius: matches the
                 reference mockup (Portfolio Mockups canvas), which draws
                 this badge at 8px while every real button on the page is

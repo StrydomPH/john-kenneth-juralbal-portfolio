@@ -43,9 +43,22 @@ export async function generateMetadata({
   const project = await getProjectBySlug(slug);
   if (!project) return {};
 
+  const title = `${project.title} · John Kenneth Juralbal`;
   return {
-    title: `${project.title} · John Kenneth Juralbal`,
+    title,
     description: project.summary,
+    // A page-level `openGraph` object replaces the root layout's
+    // entirely rather than merging into it (confirmed by checking the
+    // rendered <head> — og:image came back empty without this), so the
+    // site-wide opengraph-image.png has to be repeated here explicitly.
+    // Neither project has its own OG image yet.
+    openGraph: {
+      type: "website",
+      title,
+      description: project.summary,
+      url: `/projects/${slug}`,
+      images: "/opengraph-image.png",
+    },
   };
 }
 

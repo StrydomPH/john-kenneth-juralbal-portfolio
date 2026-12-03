@@ -718,3 +718,139 @@ background exactly as spec 03 intended ("especially in dark mode").
   wasn't touched this spec.
 - Real-phone check still needed (standing item) — now also covers that
   the button row doesn't feel cramped on a small screen.
+
+---
+
+## 09 · SEO, accessibility and performance
+
+### What was built
+
+**SEO**
+- `src/lib/site.ts`: one `siteUrl` (env `SITE_URL` → Vercel's own
+  `VERCEL_PROJECT_PRODUCTION_URL` → `localhost:3000`), used by
+  `metadataBase`, `sitemap.ts` and `robots.ts` so all three agree.
+- `src/app/layout.tsx`: real title ("John Kenneth Juralbal · Web
+  Developer"), a description (the Hero line, verbatim), and a root
+  `openGraph` object.
+- The case study page's `generateMetadata` got its own `title`/
+  `description`/`openGraph` per project.
+- `src/app/opengraph-image.png` (1200×630) + `.alt.txt`, and
+  `src/app/icon.png` (512×512, replacing the default
+  `favicon.ico`) — see "Regenerating the OG image/icon" below.
+- `src/app/sitemap.ts` (home + every project slug via `getProjects()`)
+  and `src/app/robots.ts` (allow all, points at the sitemap).
+
+**Accessibility**
+- `globals.css`: a site-wide `:focus-visible` outline (2px solid
+  `accent`), overridden to white inside `#contact`/`footer` where accent
+  is too dark to see against `band`.
+- A "Skip to content" link, first in `<body>`, `sr-only` until focused
+  (`layout.tsx`); `<main id="main">` is its target.
+- Tap-target fixes: the header logo `Link` and the footer's "Back to
+  top" both got `min-h-11` (neither reliably hit 44px before).
+
+**Performance:** already satisfied before this spec — all images are
+`next/image`, fonts load through `next/font`, no animation library is
+installed, and only `ThemeToggle`/`MobileMenu` are Client Components.
+No changes needed.
+
+### Decisions and why
+
+- **`siteUrl` reads Vercel's own env var, not just a hand-set one.**
+  `VERCEL_PROJECT_PRODUCTION_URL` is set automatically on every Vercel
+  deploy, so `metadataBase` (and therefore the OG image's absolute URL)
+  is already correct the moment spec 10 deploys — `SITE_URL` only needs
+  setting later, if a custom domain replaces the `*.vercel.app` one.
+- **Case study pages repeat the OG image.** A page-level `openGraph`
+  object replaces the layout's instead of merging into it — confirmed
+  by reading the rendered `<head>`, where `og:image` came back empty
+  until `images: "/opengraph-image.png"` was added explicitly to the
+  case study's own `openGraph`.
+- **OG image and icon were generated in the browser, not with
+  `next/og` or an image editor.** Injecting real markup into the running
+  dev site and screenshotting it at the exact target size means both
+  images use the actual tokens, fonts and copy with zero hex codes typed
+  anywhere, and in the OG image's case, the real pill/badge styling
+  already built for the Hero/Header. See the recipe below to regenerate
+  either one after a copy or token change.
+- **Icon is a plain filled square, not rounded like the header badge.**
+  A transparent background (to let a rounded shape show "corners") isn't
+  reachable through the screenshot tool available this session —
+  without it, a rounded icon shows ugly black corners. Browsers and OSes
+  already apply their own rounding to favicons/app icons, so a full
+  square is the normal, safe choice.
+- **Focus ring is `:focus-visible`, not `:focus`** — so clicking with a
+  mouse never shows it, only real keyboard/assistive-tech focus, per
+  `09-seo-accessibility-performance.md`'s "the focused item is clearly
+  outlined" (for keyboard users specifically, not every click).
+- **Contrast already passed everywhere text appears**, checked with a
+  small WCAG-ratio script in the scratchpad against every token pair
+  actually used (`muted`/`chip-text`/`pill-text`/`accent`/`band-muted`/
+  white/`band-ink`, on every background that pairs with each, light and
+  dark) — every one is ≥6.4:1, well over the spec's 4.5:1. The one ratio
+  that does fail (`band-border` on `band`, 2.17:1) is a **decorative
+  border**, not text — WCAG's non-text contrast rule (3:1) is a
+  different, lower bar than the spec's text-contrast checklist item, and
+  that border color is the mockup's own exact value for the Contact
+  buttons/footer. Left as is rather than drifting from the approved
+  design over a requirement the written spec didn't actually ask for;
+  noted here in case Lighthouse on the live site flags it.
+
+### Regenerating the OG image/icon
+
+With `npm run dev` running, open the site in Playwright, resize the
+viewport to the target size (1200×630 for the OG image, 512×512 for the
+icon), then `browser_evaluate` to replace `document.body.innerHTML` with
+markup using the site's real classes (`bg-accent`, `text-on-accent`,
+`font-display`, etc. — see `src/app/opengraph-image.png`'s source
+markup in this session's transcript for the exact structure), then
+`browser_take_screenshot` and move the file into `src/app/`.
+
+### Interview answers
+
+- **"How did you make your site accessible?"** One `<h1>` per page with
+  headings in order; every real image has descriptive `alt` text (decor
+  placeholders are `aria-hidden`, not `<img>`); every button/link is
+  reachable by keyboard with a visible focus ring (white where the
+  normal accent ring wouldn't show, on the dark Contact/footer band); a
+  skip link for the sticky header's several tab stops; every tap target
+  is 44px on phones; the theme toggle's accessible name always says
+  what it will do next ("Switch to dark/light mode"), not the current
+  state; and every token pair actually used in text passes 4.5:1
+  contrast in both themes (checked with a small script, not just eyeballed).
+- **"What did Lighthouse flag, and how did you fix it?"** Ran it locally
+  against a production build (`npm run build && npm run start`, not
+  `next dev`, since dev mode's overhead skews every category): home page
+  scored 100/100/100 for Accessibility/Best Practices/SEO and 93 for
+  Performance; a case study page scored the same three 100s, with
+  Performance landing at 89 on one run and 100 on an immediate re-run
+  with no code change in between — this machine's headless Lighthouse
+  runs are noisy (the mobile CPU-throttling simulation is sensitive to
+  whatever else is running locally), not a real regression. What it
+  flagged on Performance was Next.js's own framework JavaScript (unused/
+  legacy JS, render-blocking requests, total blocking time) — normal for
+  any Next.js app and not something specific to fix in this codebase;
+  nothing came back for Accessibility, Best Practices or SEO. The
+  authoritative 90+ check is still Lighthouse in Chrome DevTools against
+  the **live** site (spec 10), which is the user-only item below.
+
+### Open
+
+- **Lighthouse 90+ on the live site** (mobile, light and dark, home page
+  and one case study) — the local run above is a strong signal but the
+  spec explicitly asks for the live site in Chrome DevTools; user-only
+  once spec 10 deploys.
+- **Pasting the link in a LinkedIn message shows the preview image and
+  title** — needs the live URL; user-only.
+- **Approve the meta description and OG image wording** — both reuse
+  already-approved copy (the Hero line; name/title/pill from Header and
+  Hero), but worth a final look since this is the first time they're
+  shown together as a link preview.
+- A console-only Next.js dev-mode message ("params accessed outside of
+  `<Suspense>`... may prevent the navigation from being instant") shows
+  up on the case study route — pre-existing (not introduced this spec),
+  doesn't appear in the production build, and isn't part of this spec's
+  checklist; left alone.
+- Real-phone check still needed (standing item) — now also covers that
+  the focus ring and skip link are usable with an external keyboard if
+  the user has one to test with.

@@ -70,6 +70,12 @@ npm run format:check    # Prettier, check only
 - Check Next.js API shapes against the installed version before using them
   (for example, whether `params`/`searchParams` are plain objects or
   Promises can change between versions).
+- **One canonical site URL.** `metadataBase`, `sitemap.ts` and `robots.ts`
+  all read `siteUrl` from `src/lib/site.ts`, not a hardcoded string each.
+  It falls back through `SITE_URL` → Vercel's own
+  `VERCEL_PROJECT_PRODUCTION_URL` → `localhost:3000`. Spec 10: once a
+  custom domain exists, set `SITE_URL` in Vercel's env settings instead
+  of editing this file.
 
 ## Design rules
 

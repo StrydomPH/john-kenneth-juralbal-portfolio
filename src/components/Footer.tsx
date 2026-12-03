@@ -26,7 +26,10 @@ export default async function Footer() {
           <p className="text-band-muted">
             © {year} John Kenneth L. Juralbal · Built with Next.js
           </p>
-          <a href="#top" className="font-semibold text-white hover:underline">
+          <a
+            href="#top"
+            className="flex min-h-11 items-center font-semibold text-white hover:underline"
+          >
             Back to top ↑
           </a>
         </div>
