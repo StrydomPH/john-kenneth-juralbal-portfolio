@@ -437,3 +437,107 @@ background exactly as spec 03 intended ("especially in dark mode").
   it also has screenshot/demo-video checklist items still unchecked
   (dummy-data payroll screenshots, demo video) that matter once spec 05
   needs them.
+
+## Spec 05 — Case study pages
+
+### Built
+
+- `src/app/projects/[slug]/page.tsx`: the case study route, prerendered
+  for both projects via `generateStaticParams()`, with `generateMetadata()`
+  setting the tab title/description and `notFound()` for unknown slugs.
+- `src/components/CaseStudyBody.tsx`: splits a project's Markdown `body`
+  into one `<section>` per `##` heading and renders each with
+  **react-markdown**, so "A hard problem I solved" can get its own
+  callout box.
+- `src/app/not-found.tsx`: a themed 404 (shared header/footer, a "← Back
+  to home" link), used for unknown project slugs and any other unmatched
+  URL.
+- A `callout` color token in `globals.css` (`#e8f1ff` light / `#12284a`
+  dark, from the mockup), and an optional `stackDetails` field on
+  `Project` for the details box's fuller stack list.
+
+### Decisions and why
+
+- **Role became a short phrase, not the full sentence.** The details box
+  is a 4-column grid on desktop (spec: "two columns on phones and four on
+  desktop"); a full sentence in one cell would tower over the other
+  three. The long sentences the user wrote stay in
+  `docs/portfolio-content.md` — only the short phrase is on the site.
+  User-approved: payroll uses the mockup's own phrase ("Backend
+  developer, now sole developer"); Wooden Bizarre uses "Deployment, now
+  sole maintainer."
+- **New `stackDetails?: string` field.** The card's 4 stack tags
+  (spec 04) and the case study's "Stack" value don't have to be the same
+  list. Wooden Bizarre's deployment work (Ubuntu, Nginx, PM2, Let's
+  Encrypt) is the point of that case study, so its details box shows the
+  full stack from `docs/portfolio-content.md`; payroll has no
+  `stackDetails`, so the box falls back to `stack.join(", ")`.
+- **Body split into sections by heading text, not by position.** Looking
+  for the literal heading `"A hard problem I solved"` (both files use it
+  verbatim) is simpler and safer than assuming it's always the third
+  section — if a future project's Markdown omits or reorders a section,
+  nothing breaks.
+- **react-markdown with a `components` map, not the Typography plugin.**
+  The mockup's styling (muted paragraphs, `text`-colored bold lead
+  phrases, specific gap/line-height) is 4 small component overrides;
+  `prose` would need as many overrides to undo its own defaults, plus a
+  new dependency.
+- **Header stays the full shared header** (nav links + mobile menu), not
+  the mockup's logo-and-toggle-only version. The written spec says
+  "same header as the home page" — more specific than the mockup here,
+  so the spec wins (CLAUDE.md's resolution rule). `nav.ts`'s `/#section`
+  hrefs already work from any route.
+- **Footer keeps "Built with Next.js"**, not the mockup case study's
+  longer "...TypeScript and Tailwind CSS" line. This settles the
+  open question from `docs/mockup-reference.md`:
+  `docs/portfolio-content.md`'s own Footer line says "Built with
+  Next.js," so that's the user's intended copy, treated as the mockup's
+  own inconsistency.
+- **Screenshots section is omitted entirely when `images` is empty**,
+  rather than rendering an empty heading. Neither project has
+  screenshots yet.
+- **No `Date`/`Date.parse()` for "Started."** `formatStartDate()` splits
+  the `"YYYY-MM"` string and looks up a month name in a plain array —
+  Cache Components treats real `Date` calls as request-time dynamic data,
+  and this avoids the question entirely while keeping the page fully
+  static.
+- **`generateMetadata` returns a full string**, not a layout title
+  template (`"%s · John Kenneth Juralbal"`), because spec 09 — not this
+  spec — owns site-wide `<title>` defaults; this keeps the two from
+  fighting over the same mechanism later.
+
+### Learn first
+
+- Dynamic routes (`[slug]`) and the `params` Promise: `await params` in
+  both `generateStaticParams`'s caller (the page) and `generateMetadata`.
+- `generateStaticParams()`: with Cache Components on, this is required
+  (an empty array fails the build) — `getProjects()` already guarantees
+  at least one entry.
+- `notFound()` + `not-found.tsx`: throwing via `notFound()` inside the
+  page renders the nearest `not-found.tsx` up the tree; the root one
+  here also catches any URL Next.js can't match at all.
+
+### Interview answers
+
+- **"How do your case study pages get created?"** One dynamic route,
+  `src/app/projects/[slug]/page.tsx`. It reads the project through
+  `getProjectBySlug()` — the same single data-access function spec 04
+  built — and `generateStaticParams()` pre-builds a page for every slug
+  `getProjects()` returns, so both case studies are static HTML at
+  deploy time, not rendered per visit.
+- **"What happens if someone visits a project that doesn't exist?"** The
+  page calls `notFound()`, which renders `src/app/not-found.tsx` with a
+  real 404 status (confirmed on `next start`: `curl` showed
+  `HTTP/1.1 404 Not Found` plus a `noindex` meta tag) — not a broken page
+  or a silent redirect.
+
+### Open
+
+- No cover screenshots or in-body screenshots yet — same placeholder box
+  as the project cards until the user adds dummy-data images and sets
+  `coverImage`/`images` in frontmatter.
+- Neither project has a `demoVideoUrl` yet, so the "Watch the demo video"
+  button is hidden on both pages; it appears automatically once set.
+- `docs/portfolio-content.md`'s screenshot/demo-video checklist items are
+  still unchecked.
+- Real-phone check still needed (every spec's standing "Done when" item).

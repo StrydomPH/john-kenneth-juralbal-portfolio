@@ -1,0 +1,196 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import CaseStudyBody from "@/components/CaseStudyBody";
+import { getProjectBySlug, getProjects } from "@/lib/projects";
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+// No `Date` here on purpose: Cache Components treats `new Date()`/
+// `Date.parse()` as a dynamic, request-time value. A plain string split
+// keeps this page fully prerenderable.
+function formatStartDate(startDate: string) {
+  const [year, month] = startDate.split("-");
+  return `${MONTHS[Number(month) - 1]} ${year}`;
+}
+
+// Cache Components requires at least one static param, and build-time
+// validation only covers the params returned here — both reasons every
+// real project must be listed, which getProjects() already guarantees.
+export async function generateStaticParams() {
+  const projects = await getProjects();
+  return projects.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/projects/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) return {};
+
+  return {
+    title: `${project.title} · John Kenneth Juralbal`,
+    description: project.summary,
+  };
+}
+
+export default async function CaseStudyPage({
+  params,
+}: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const project = await getProjectBySlug(slug);
+  if (!project) notFound();
+
+  const projects = await getProjects();
+  const index = projects.findIndex((p) => p.slug === slug);
+  // Wraps from the last project back to the first, per the spec's "Done
+  // when" checklist.
+  const nextProject = projects[(index + 1) % projects.length];
+
+  return (
+    <article className="mx-auto flex max-w-[800px] flex-col gap-8 px-5 pt-8 pb-16">
+      <div className="flex flex-col gap-4">
+        <Link
+          href="/#projects"
+          className="text-muted flex min-h-11 items-center self-start text-[15px] font-medium"
+        >
+          ← Back to projects
+        </Link>
+        <h1 className="text-[32px] leading-[1.12] tracking-[-0.02em] md:text-[44px]">
+          {project.title}
+        </h1>
+        <p className="text-muted text-[17px] leading-[1.6] md:text-lg">
+          {project.summary}
+        </p>
+      </div>
+
+      {/* auto-fit in the mockup is a loose value; the written spec's
+          "two columns on phones, four on desktop" is specific, so that
+          wins (CLAUDE.md). */}
+      <dl className="border-border bg-surface grid grid-cols-2 gap-[18px] rounded-xl border p-5 md:grid-cols-4">
+        <div>
+          <dt className="text-muted text-xs font-semibold tracking-[0.06em] uppercase">
+            Role
+          </dt>
+          <dd className="mt-1.5 leading-[1.5]">{project.role}</dd>
+        </div>
+        <div>
+          <dt className="text-muted text-xs font-semibold tracking-[0.06em] uppercase">
+            Stack
+          </dt>
+          <dd className="mt-1.5 leading-[1.5]">
+            {project.stackDetails ?? project.stack.join(", ")}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted text-xs font-semibold tracking-[0.06em] uppercase">
+            Status
+          </dt>
+          <dd className="mt-1.5 leading-[1.5]">
+            {project.status}
+            {project.statusNote && ` · ${project.statusNote}`}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted text-xs font-semibold tracking-[0.06em] uppercase">
+            Started
+          </dt>
+          <dd className="mt-1.5 leading-[1.5]">
+            {formatStartDate(project.startDate)}
+          </dd>
+        </div>
+      </dl>
+
+      {project.demoVideoUrl && (
+        <a
+          href={project.demoVideoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="bg-accent text-on-accent flex min-h-11 items-center justify-center rounded-[10px] px-6 py-3.5 text-center font-semibold"
+        >
+          Watch the demo video
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      )}
+
+      <div className="bg-chip relative aspect-video overflow-hidden rounded-[14px]">
+        {project.coverImage ? (
+          <Image
+            src={project.coverImage}
+            alt={`${project.title} screenshot`}
+            fill
+            sizes="(min-width: 840px) 760px, 100vw"
+            className="object-cover"
+          />
+        ) : (
+          // Same placeholder-until-set choice as the project card
+          // (04-projects-section.md) — no cover screenshots exist yet.
+          <div aria-hidden="true" className="size-full" />
+        )}
+      </div>
+
+      <CaseStudyBody body={project.body} />
+
+      {/* Hidden rather than an empty heading — neither project has
+          screenshots yet (see docs/build-notes.md Open items). */}
+      {project.images.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl md:text-[28px]">Screenshots</h2>
+          <div className="grid gap-[18px] md:grid-cols-2">
+            {project.images.map((image) => (
+              <figure key={image.src} className="flex flex-col gap-2">
+                <div className="bg-chip relative aspect-[4/3] overflow-hidden rounded-xl">
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="(min-width: 768px) 380px, 100vw"
+                    className="object-cover"
+                  />
+                </div>
+                <figcaption className="text-muted text-sm">
+                  {image.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <Link
+        href={`/projects/${nextProject.slug}`}
+        className="border-border bg-surface flex flex-col gap-1.5 rounded-2xl border p-5"
+      >
+        <span className="text-muted text-[13px] font-semibold tracking-[0.05em] uppercase">
+          Next project
+        </span>
+        <span className="font-display text-xl font-semibold">
+          {nextProject.title}
+          <span aria-hidden="true"> →</span>
+        </span>
+      </Link>
+
+      <Link
+        href="/#projects"
+        className="text-accent flex min-h-11 items-center self-start font-semibold"
+      >
+        ← Back to all projects
+      </Link>
+    </article>
+  );
+}

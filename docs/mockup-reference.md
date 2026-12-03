@@ -165,8 +165,9 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
 
 ## Case study page (spec 05)
 
-- Header: same as home, but the logo links to `home` (the `/` route) and
-  there's no nav/menu — just the logo and the theme toggle.
+- Header: the mockup draws logo + toggle only, but `05-case-study-pages.md`
+  says directly "Same header as the home page" — more specific, so spec
+  wins (CLAUDE.md). Built with the full shared header (nav + mobile menu).
 - Article: `max-width: 800px`, `padding: 32px 20px 64px`, `gap: 32px`
   between every block (top block, details box, demo button, cover image,
   each section, screenshots, next-project card, back link).
@@ -197,5 +198,13 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   color (no underline in the mockup, unlike the "Back to projects" link
   above it, which is `muted`).
 - Footer here adds "TypeScript and Tailwind CSS" to the Built-with line,
-  unlike the home page's footer. Worth asking whether that's intentional
-  or a mockup inconsistency when spec 05/10 is reached.
+  unlike the home page's footer. Resolved: `docs/portfolio-content.md`'s
+  Footer line says "Built with Next.js" with no qualifier, so that's the
+  user's intended copy — the shared `Footer.tsx` is unchanged and the
+  mockup's longer line is treated as its own inconsistency.
+- `callout` token (the "hard problem" box background, noted above) is
+  now in `globals.css` and `CLAUDE.md`'s token list.
+- Details box: built as `grid-cols-2 md:grid-cols-4` instead of the
+  mockup's `auto-fit, minmax(140px, 1fr)` — same reasoning as the
+  projects grid (05-case-study-pages.md states the column counts
+  directly).

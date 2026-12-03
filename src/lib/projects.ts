@@ -17,6 +17,7 @@ const frontmatterSchema = z.object({
   summary: z.string(),
   role: z.string(),
   stack: z.array(z.string()),
+  stackDetails: z.string().optional(),
   status: z.string(),
   statusNote: z.string().optional(),
   startDate: z.string().regex(/^\d{4}-\d{2}$/, "expected YYYY-MM"),

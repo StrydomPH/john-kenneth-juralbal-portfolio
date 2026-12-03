@@ -77,10 +77,10 @@ npm run format:check    # Prettier, check only
   (768px+) and `lg:` (1024px+) only for what changes on bigger screens.
 - **Colors only from theme tokens** — `bg`, `surface`, `border`, `text`,
   `muted`, `accent`, `on-accent`, `accent-strong`, `chip`/`chip-text`,
-  `band`, `ring`, `pill-text` — defined once in `globals.css` for light and
-  dark. No hex codes typed into a component; values are in
-  `docs/reference_md/00-overview.md` and (for `ring`/`pill-text`, which
-  aren't in that spec table) `docs/mockup-reference.md`.
+  `band`, `ring`, `pill-text`, `callout` — defined once in `globals.css` for
+  light and dark. No hex codes typed into a component; values are in
+  `docs/reference_md/00-overview.md` and (for `ring`/`pill-text`/`callout`,
+  which aren't in that spec table) `docs/mockup-reference.md`.
 - One accent blue, no other hues. Space Grotesk for headings, Inter for
   body text, both loaded via `next/font`.
 - Radii: `rounded-[10px]` for buttons/inputs, `rounded-2xl` for cards,

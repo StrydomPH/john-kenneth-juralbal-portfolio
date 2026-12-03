@@ -12,8 +12,16 @@ export type Project = {
   slug: string;
   title: string;
   summary: string;
+  // A short phrase for the case study's details box (05-case-study-pages.md),
+  // not the card — kept short so the box's 4 columns stay even. The fuller
+  // story lives in the Markdown body, not here.
   role: string;
   stack: string[];
+  // Case study details box only. The card always shows `stack` as tags;
+  // this fills the box's "Stack" value when the full list (including
+  // infra like Nginx/PM2) is worth showing but would be too many card
+  // tags. Falls back to `stack.join(", ")` when unset.
+  stackDetails?: string;
   status: string;
   // Both current projects are private repos, so "status" alone ("In
   // development") doesn't say why — this fills the second half of the

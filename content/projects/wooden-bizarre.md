@@ -1,8 +1,9 @@
 ---
 title: "Wooden Bizarre Management System"
 summary: "Runs a woodworking business's projects, job orders, inventory, QR attendance and client order tracking. I deployed it to an Ubuntu server and maintain it alone."
-role: "My teammates built the first version starting April 2026 while I handled deployment; I now maintain and develop it alone."
+role: "Deployment, now sole maintainer"
 stack: ["React", "Node.js", "PostgreSQL", "Nginx"]
+stackDetails: "React, Node.js, Express, PostgreSQL · Ubuntu 22.04, Nginx, PM2, Let's Encrypt"
 status: "Live"
 statusNote: "Sole maintainer"
 startDate: "2026-04"

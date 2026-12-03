@@ -26,6 +26,9 @@
      the smaller pill. */
   --ring: #dbe8fb;
   --pill-text: #1e40af;
+  /* Spec 05 addition, also from the mockup: the "hard problem" callout
+     box's background on the case study page. */
+  --callout: #e8f1ff;
 }
 
 .dark {
@@ -42,6 +45,7 @@
   --band: #0e2b57;
   --ring: #1f3758;
   --pill-text: #93c5fd;
+  --callout: #12284a;
 }
 
 /* Registers the tokens above as real Tailwind colors (bg-bg, bg-surface,
@@ -63,6 +67,7 @@
   --color-band: var(--band);
   --color-ring: var(--ring);
   --color-pill-text: var(--pill-text);
+  --color-callout: var(--callout);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);

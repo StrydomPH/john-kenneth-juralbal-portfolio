@@ -1,7 +1,7 @@
 ---
 title: "University of Rizal System Payroll System"
 summary: "A payroll system that all 10 campuses of the University of Rizal System will use to compute pay for about 1,000 faculty and staff from their schedules and attendance."
-role: "Backend developer on a team from March 2026, building almost all of the features while teammates handled the frontend and UI/UX design; now the sole developer."
+role: "Backend developer, now sole developer"
 stack: ["React", "Node.js", "Express", "PostgreSQL"]
 status: "In development"
 statusNote: "Private repository"
