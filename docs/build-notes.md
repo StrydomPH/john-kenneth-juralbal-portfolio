@@ -227,3 +227,23 @@ click or needs `useState`. `Header` and `Footer` stay Server Components
 need browser state and event handlers (`"use client"` on `ThemeToggle` and
 `MobileMenu`) are their own small components. That keeps the JavaScript
 bundle shipped to the browser as small as the page actually requires.
+
+### Design-reference cross-check
+
+The user shared the actual **Portfolio Mockups** design canvas
+(`00-overview.md` refers to it but it isn't readable from inside the
+specs). Read it and extracted every pixel-exact value into
+`docs/mockup-reference.md`, which now supersedes the written specs for
+anything they only described loosely (exact radii, paddings, per-
+breakpoint font sizes).
+
+- **Colors matched exactly** — no changes to `globals.css`.
+- **Two radius mismatches found and fixed** in the already-built
+  `Header.tsx`: the JK logo badge and the desktop "Resume" link were
+  `rounded-[10px]` (the written spec's general button radius); the
+  mockup draws both at `8px`. Real `<button>`s (theme toggle, menu
+  button) correctly stayed at 10px, matching both the mockup's phone
+  header and the written spec.
+- Also tightened the header row to the mockup's exact `padding: 10px
+  20px` / `min-height: 64px` (was an approximate `py-3` with no
+  explicit height).

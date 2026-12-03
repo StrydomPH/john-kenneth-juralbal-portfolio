@@ -17,6 +17,12 @@ The specs in `docs/reference_md/00` through `11` are the source of truth for
 scope, content and the "Done when" checklists — read the current spec before
 building it. Don't copy its content into this file; it will drift.
 
+`docs/mockup-reference.md` has pixel-exact values (radii, paddings, font
+sizes per breakpoint) pulled from the user's Portfolio Mockups design
+canvas — read it before building any section's visual detail. Where it
+and a spec file disagree on something the spec only described loosely,
+the mockup reference wins.
+
 ## Working mode
 
 `00-overview.md`'s ground rule #1 says the user writes the code and Claude

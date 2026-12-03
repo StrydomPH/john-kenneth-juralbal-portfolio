@@ -14,9 +14,13 @@ export default function Header() {
         {/* flex-wrap lets MobileMenu's open panel (basis-full) drop onto
             its own line below this row, instead of needing separate
             markup for "menu closed" vs "menu open" layouts. */}
-        <div className="flex flex-wrap items-center justify-between py-3">
+        <div className="flex min-h-16 flex-wrap items-center justify-between py-[10px]">
           <Link href="/" className="flex items-center gap-2">
-            <span className="bg-accent text-on-accent flex size-8 items-center justify-center rounded-[10px] text-sm font-bold">
+            {/* rounded-[8px], not the usual button radius: matches the
+                reference mockup (Portfolio Mockups canvas), which draws
+                this badge at 8px while every real button on the page is
+                10px. */}
+            <span className="bg-accent text-on-accent flex size-8 items-center justify-center rounded-[8px] text-sm font-bold">
               JK
             </span>
             <span className="font-display text-text font-medium">
@@ -40,9 +44,11 @@ export default function Header() {
             ))}
           </nav>
           <div className="hidden items-center gap-3 md:flex">
+            {/* rounded-[8px] per the mockup — see the note on the JK
+                badge above. */}
             <a
               href="/resume.pdf"
-              className="border-border text-text hover:bg-surface flex min-h-11 items-center rounded-[10px] border px-4 font-medium"
+              className="border-border text-text hover:bg-surface flex min-h-11 items-center rounded-[8px] border px-4 font-medium"
             >
               Resume
             </a>

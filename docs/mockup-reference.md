@@ -1,0 +1,185 @@
+# Mockup reference
+
+Exact values pulled from the **Portfolio Mockups** canvas
+(`claude.ai/artifact/GZPpuB1HebjUxA4MR4ioqN`), read on 2026-12-03. The
+`docs/reference_md/*` specs describe each section in words; this file has
+the pixel-exact CSS the mockup actually draws, for anything the specs
+left general (exact radii, paddings, font sizes per breakpoint). Where the
+two disagree, prefer this file — it's the real design, not a description
+of it.
+
+The canvas has 6 artboards: `Main` (phone, light/dark) and `MainDesktop`
+(desktop, light/dark) are the same component with `phone`/`dark` props;
+`CaseStudy` (phone, light/dark) is the case study page. There's no
+separate desktop case study artboard — the case study's one-column
+`max-w-[800px]` layout is the same at every width (matches
+`05-case-study-pages.md`).
+
+## Colors
+
+Confirmed to match `src/app/globals.css` exactly, token for token, light
+and dark. No changes needed there. (The mockup's case study page also
+defines one extra token not in `00-overview.md`'s table: a `callout`
+background for the "hard problem" box — `#e8f1ff` light / `#12284a` dark.
+Spec 05 needs a token or inline value for this.)
+
+## Shape note: two radii, not one
+
+`00-overview.md` says "buttons and inputs rounded-[10px]." The mockup
+mostly agrees, but draws a few small, non-interactive or link-styled
+elements at **8px** instead: the header's JK logo badge, and the header's
+"Resume" link (an `<a>` styled like an outline button, not a `<button>`).
+Real `<button>` elements (theme toggle, mobile menu button) are 10px in
+the phone/desktop home mockup, matching the written spec. Already fixed
+in `Header.tsx` to use 8px for the two non-button cases.
+
+The case study mockup is slightly inconsistent with itself — its own
+theme toggle button and its "Watch the demo video" button are drawn at
+8px, not 10px. Spec 05 will follow the 10px written-spec rule for real
+buttons there too, for consistency with the rest of the site, and treat
+that as the mockup's own inconsistency rather than a rule to copy.
+
+## Header (spec 02 — already built)
+
+- Row: `max-w-1120px` container, `padding: 10px 20px`, `min-height: 64px`.
+- Logo: 32×32 badge, `radius 8px`, accent bg; name in Space Grotesk 700,
+  16px.
+- Desktop nav: links `gap: 28px`, `font-size: 15px`, `muted` color, then
+  Resume link (`padding: 10px 18px`, `border: 1.5px solid accent`,
+  `radius: 8px`), then the theme toggle.
+- Icon buttons (theme toggle, menu): 44×44, `border: 1px solid border`,
+  `radius: 10px`, `bg: surface`.
+- Mobile menu panel: `border-top: 1px solid border`, `padding: 4px 20px
+  20px`; links `padding: 15px 0`, `border-bottom` divider except the last
+  (Contact); "Download resume" button `margin-top: 8px`, `padding: 14px`,
+  `radius: 10px`, accent bg, centered, weight 600.
+
+## Hero (spec 03)
+
+**Phone:** `padding: 28px 20px 24px`, `gap: 20px` down the whole section.
+- Row: 96px photo circle (ring bg, 86px image inset, 2px border in `bg`
+  color) + pill/location stack, `gap: 16px`.
+- Pill: `padding: 5px 10px`, `radius: 999px` (fully round), `bg: pill`,
+  `color: pillText`, 13px/weight 600, with a 7px dot.
+- Location: 14px, `muted`.
+- `<h1>`: Space Grotesk 700, **34px**, `line-height: 1.08`,
+  `letter-spacing: -0.02em`.
+- Line under h1: 17px, `line-height: 1.55`, `muted`.
+- Buttons: 2-column grid, `gap: 10px`, `padding: 14px 8px`, `radius:
+  10px`. "View projects" = accent fill; "Resume" = 1.5px border outline.
+- GitHub/LinkedIn row: `gap: 8px`, `padding: 11px 14px`, `radius: 10px`,
+  `bg: surface`, 14px/weight 500.
+
+**Desktop (`md:`):** one row, `gap: 64px`, text flex-1 / photo `flex:
+none` 280px (252px image inset, 4px border), `padding: 88px 24px 64px`.
+- Pill text: "Open to web development internships", 14px, `padding: 6px
+  12px`, 8px dot.
+- `<h1>`: **60px**, `line-height: 1.04`.
+- Line: 21px, `max-width: 560px`.
+- Buttons: single row, `flex-wrap`, `gap: 10px`, `padding: 14px 26px`
+  (GitHub/LinkedIn `14px 18px`). "Resume" button reads "Download resume"
+  on desktop (matches `03-hero.md`'s `hidden md:inline` label swap).
+
+## Facts strip (spec 03)
+
+- Wrapper: no own padding beyond the section's; **phone** `0 20px 8px`,
+  **desktop** `0 24px 24px`.
+- Card: `border: 1px solid border`, `radius: 14px` (not `2xl`/16px —
+  see the shape note above), `bg: surface`, 3-column grid, dividers
+  (`border-left: 1px solid border` on items 2 and 3 only).
+- Cell padding: phone `14px 12px`, desktop `24px 28px`.
+- Number: Space Grotesk 700, phone **24px**, desktop **34px**,
+  `accentStrong` color.
+- Label: phone 12.5px, desktop 15px, `muted`, `margin-top: 6px`.
+
+## Section heading layout (About, Skills — spec 06/07)
+
+Both: `max-width: 1120px`, section `padding` phone `44px 20px`, desktop
+`88px 24px`. Flex-wrap row, `gap: 20px 56px`: heading in a narrow column
+(`flex: 1 1 240px`), content in a wide one (`flex: 999 1 520px`) — the
+`999` grow factor is what makes it wrap to "heading above, content below"
+on phones (240px min can't fit beside 520px min) while sitting side by
+side once there's room for both, with no media query needed. `<h2>`:
+Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
+
+## About (spec 06)
+
+- Body text: 17px, `line-height: 1.7`, `muted`, `max-width: 640px`.
+- Education/Certification cards: `auto-fit, minmax(240px, 1fr)` grid,
+  `gap: 12px`; each card `padding: 18px`, `border: 1px solid border`,
+  `radius: 14px`, `bg: surface`. Label: 12px/weight 600/uppercase/`muted`/
+  `letter-spacing: 0.06em`. Title: bold. Details: `muted`, 15px.
+
+## Projects section (spec 04)
+
+- Section: `bg: surface`, `border-top`/`border-bottom: 1px solid border`.
+- Cards grid: `auto-fit, minmax(280px, 1fr)`, `gap: 16px 24px`.
+- Card: `bg` background, `border: 1px solid border`, `radius: 16px`
+  (project cards are the one card type actually at the written spec's
+  16px — stat/about cards are 14px, see the shape note).
+- Cover: `aspect-ratio: 16/9`.
+- Card body: `padding: 20px`, `gap: 10px`, `flex: 1` so buttons sit at
+  the bottom via `margin-top: auto` on the button row.
+- Status line: 13px/weight 600, `pillText` color (not `accent` —
+  worth checking against `04-projects-section.md`'s "small, bold blue").
+- Title: Space Grotesk 21px.
+- Summary: `muted`, 15px, `line-height: 1.6`.
+- Stack tags: `padding: 4px 10px`, `radius: 6px` (= `rounded-md`), `bg:
+  chip`, `color: chipText`, 13px/weight 500.
+- Button row: `margin-top: auto; padding-top: 8px`, grid `gap: 8px`.
+  One button (`1fr`) when no live site; two equal columns when there is
+  one — matches the `linkCols` prop (`'1fr'` vs `'repeat(2, 1fr)'`) in the
+  mockup's data.
+
+## Contact (spec 08)
+
+- Section: `bg: band`, white text, `bandMuted` for the body line.
+- Body: 17px, `max-width: 560px`.
+- Buttons grid: phone 3 columns, desktop 4; "Email me" spans the full
+  width on phones (`grid-column: 1 / -1`) and sits as a normal cell on
+  desktop. Email button: white bg, `bandInk` text, weight 600, `padding:
+  15px 16px`. The other three: `1.5px solid bandBorder`, white text,
+  weight 600, 15px, `padding: 13px 6px`.
+
+## Footer (spec 02 — already built, confirmed matching)
+
+- `bg: band`, `border-top: 1px solid bandBorder`, `padding: 18px 20px`.
+- `bandMuted` copyright text, 13px; "Back to top" link is solid white,
+  weight 600 — already matches `Footer.tsx`.
+
+## Case study page (spec 05)
+
+- Header: same as home, but the logo links to `home` (the `/` route) and
+  there's no nav/menu — just the logo and the theme toggle.
+- Article: `max-width: 800px`, `padding: 32px 20px 64px`, `gap: 32px`
+  between every block (top block, details box, demo button, cover image,
+  each section, screenshots, next-project card, back link).
+- "← Back to projects" link: `padding: 10px 0`, 15px/weight 500, `muted`.
+- `<h1>`: Space Grotesk, 32px, `line-height: 1.12`.
+- Summary line under h1: 17px, `muted`.
+- **Details box** (`<dl>`): `auto-fit, minmax(140px, 1fr)` grid, `gap:
+  18px`, `padding: 20px`, `border: 1px solid border`, `radius: 12px`,
+  `bg: surface`. Label (`<dt>`): 12px/weight 600/uppercase/`muted`.
+  Value (`<dd>`): normal weight, `line-height: 1.5`.
+- "Watch the demo video" button: full width, `padding: 14px 24px`,
+  accent bg (written-spec 10px radius; see the shape note for why the
+  mockup itself draws this at 8px).
+- Cover image: `aspect-ratio: 16/9`, `radius: 14px`.
+- Section headings (`<h2>`): Space Grotesk, 24px.
+- Body paragraphs: 17px, `line-height: 1.7`, `muted`. List items (`What
+  it does`) bold the lead phrase in `text` color, rest in `muted`.
+- **"A hard problem I solved" callout**: `padding: 22px`, `radius: 14px`,
+  `bg: callout` (the extra token noted above), `border: 1px solid
+  border`.
+- Screenshots: `auto-fit, minmax(280px, 1fr)` grid, `gap: 18px`;
+  each `aspect-ratio: 4/3`, `radius: 12px`, caption 14px `muted` below.
+- **Next project card**: full block link, `padding: 20px`, `radius:
+  14px`, `border: 1px solid border`, `bg: surface`. "Next project" label
+  13px/weight 600/uppercase/`muted`; title Space Grotesk 20px/weight 600
+  with a trailing "→".
+- "← Back to all projects": `padding: 10px 0`, weight 600, `accent`
+  color (no underline in the mockup, unlike the "Back to projects" link
+  above it, which is `muted`).
+- Footer here adds "TypeScript and Tailwind CSS" to the Built-with line,
+  unlike the home page's footer. Worth asking whether that's intentional
+  or a mockup inconsistency when spec 05/10 is reached.
