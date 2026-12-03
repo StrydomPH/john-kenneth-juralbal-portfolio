@@ -311,11 +311,18 @@ in place of the temporary `<h1>`.
   Section headings in specs 04-08 will be `<h2>`, keeping the outline
   sequential for screen reader users who navigate by heading.
 
+### Photo added
+
+The user added their photo at `public/profile.png` (not the
+`public/images/profile.jpg` path assumed in planning). Updated the
+`<Image src>` in `Hero.tsx` to match the real file rather than asking for
+it to be moved — one line, no reason to make the user's filesystem fit the
+plan instead of the other way around. Verified with Playwright in both
+themes: sharp, round, centered on the face via the existing
+`object-[50%_30%]` crop, and the `ring` token frames the ID photo's white
+background exactly as spec 03 intended ("especially in dark mode").
+
 ### Open
 
-- `public/images/profile.jpg` doesn't exist yet — the user will add their
-  own 2x2 ID photo there (confirmed choice over using the mockup's own
-  portrait or a placeholder). Until then the circle shows alt text and a
-  broken-image icon in dev; the production build still succeeds.
-- The phone-only location line (above) is worth a second look once the
-  user can compare against the actual mockup on their own screen.
+- The phone-only location line (noted above) is worth a second look once
+  the user can compare against the actual mockup on their own screen.

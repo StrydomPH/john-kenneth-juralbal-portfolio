@@ -18,7 +18,7 @@ export default function Hero() {
             would silently cancel row-start-1 depending on class order. */}
         <div className="bg-ring col-start-1 row-start-1 flex size-24 items-center justify-center rounded-full md:col-start-2 md:row-[1/4] md:size-[280px] md:self-center">
           <Image
-            src="/images/profile.jpg"
+            src="/profile.png"
             alt="Portrait of John Kenneth Juralbal"
             width={260}
             height={260}
