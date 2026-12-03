@@ -29,6 +29,14 @@
   /* Spec 05 addition, also from the mockup: the "hard problem" callout
      box's background on the case study page. */
   --callout: #e8f1ff;
+  /* Spec 08 additions, from the mockup: the Contact section and footer
+     sit on the fixed `band` color in both themes (08-contact.md), so
+     these three support colors are the same value in light and dark
+     too — no .dark override below, unlike `band` itself which does
+     shift slightly between themes. */
+  --band-ink: #0b2a5b;
+  --band-muted: #c9daf2;
+  --band-border: #3d5f92;
 }
 
 .dark {
@@ -68,6 +76,9 @@
   --color-ring: var(--ring);
   --color-pill-text: var(--pill-text);
   --color-callout: var(--callout);
+  --color-band-ink: var(--band-ink);
+  --color-band-muted: var(--band-muted);
+  --color-band-border: var(--band-border);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);

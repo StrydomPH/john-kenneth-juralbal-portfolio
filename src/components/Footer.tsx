@@ -16,13 +16,17 @@ export default async function Footer() {
 
   return (
     // bg-band is the same dark blue in both themes on purpose (see
-    // 00-overview.md), so the text color is a fixed white, not a token —
-    // it never needs to flip for dark mode.
-    <footer className="bg-band text-white">
+    // 00-overview.md), so "Back to top" is a fixed white, not a token —
+    // it never needs to flip for dark mode. border-band-border and the
+    // copyright's text-band-muted are the same two mockup-only tokens
+    // the spec 08 Contact section above uses, added while building it.
+    <footer className="bg-band border-band-border border-t">
       <Container>
         <div className="flex flex-col gap-2 py-6 text-sm md:flex-row md:items-center md:justify-between">
-          <p>© {year} John Kenneth L. Juralbal · Built with Next.js</p>
-          <a href="#top" className="hover:underline">
+          <p className="text-band-muted">
+            © {year} John Kenneth L. Juralbal · Built with Next.js
+          </p>
+          <a href="#top" className="font-semibold text-white hover:underline">
             Back to top ↑
           </a>
         </div>

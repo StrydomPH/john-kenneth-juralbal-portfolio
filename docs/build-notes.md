@@ -654,3 +654,67 @@ background exactly as spec 03 intended ("especially in dark mode").
   the resume/LinkedIn at the same time (`07-skills.md`) — explicitly a
   later, post-launch step, not done now.
 - Real-phone check still needed (standing item).
+
+---
+
+## 08 · Contact section
+
+### What was built
+
+- Three new color tokens in `globals.css` — `band-ink`, `band-muted`,
+  `band-border` — for the Contact section and footer, which sit on the
+  fixed `band` color in both site themes (`08-contact.md`). Added to
+  `CLAUDE.md`'s token list too.
+- `src/data/links.ts`: renamed its export from `socialLinks` to `links`
+  and added `email` and `resume`, so every outbound link on the site
+  (Hero and Contact both reuse it) comes from one place instead of two
+  files each typing the same URLs.
+- `src/components/Contact.tsx`: heading, body line, and a 4-link button
+  grid (Email me / LinkedIn / GitHub / Resume) on the `band` background.
+- Wired `<Contact />` into `src/app/page.tsx`, replacing its final
+  `Placeholder` stub — removed the `Placeholder` function and the now-
+  unused `Container` import from `page.tsx` entirely, since specs 09–10
+  don't add any more home-page sections.
+- **Footer fix found while adding the new tokens:** `Footer.tsx` was
+  missing the mockup's `border-top: 1px solid bandBorder` and used a
+  flat white copyright line instead of `bandMuted`. Fixed both, same
+  spirit as the spec-03 header-radius fix — a mismatch surfaced by work
+  already underway in the same area, not a new spec.
+
+### Decisions and why
+
+- **Not built on `SplitSection`.** The mockup stacks heading → body →
+  buttons in one column at every width, unlike About/Skills' side-by-side
+  split — so Contact is its own small layout, matching
+  `08-contact.md`'s requirements and the mockup's `Main.dc.html` markup
+  directly.
+- **Button grid: `grid-cols-3`/`col-span-3` on phones, `md:grid-cols-4`/
+  `md:col-span-1` on desktop** — `08-contact.md` states the phone/desktop
+  shapes directly ("one row of three outline buttons" + a full-width
+  email button vs. "all four in one row"), matching the mockup's
+  `contactCols`/`emailSpan` values exactly.
+- **External links (LinkedIn, GitHub) get `target="_blank" rel="noreferrer"`
+  plus a `↗` + `sr-only "(opens in a new tab)"` pair** — same pattern
+  Hero already uses for its own GitHub/LinkedIn row, now reused instead
+  of re-invented. Email (`mailto:`) and Resume (`/resume.pdf`, same tab)
+  don't get it, matching Hero's existing Resume link.
+- **`min-h-11` on every button** — `08-contact.md`'s "every button is at
+  least 44px tall" is a hard requirement; explicit `min-h` makes it true
+  regardless of the 15px/17px padding values rounding differently than
+  expected.
+- **No phone number anywhere** — the spec's main privacy point. Grepped
+  `src/` for anything phone-number-shaped: nothing found (the site never
+  had one).
+
+### Interview answers
+
+- `08-contact.md` has no "Interview questions" section, so there's
+  nothing to answer here.
+
+### Open
+
+- The resume PDF must be the latest, no-photo version — user-only check
+  (`08-contact.md`'s "Done when"); the file already in `public/resume.pdf`
+  wasn't touched this spec.
+- Real-phone check still needed (standing item) — now also covers that
+  the button row doesn't feel cramped on a small screen.

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/components/Container";
-import { socialLinks } from "@/data/links";
+import { links } from "@/data/links";
 
 // One grid, not two layouts: every piece of content appears once in the
 // DOM, and md: classes only move where it sits in the grid (col/row-start)
@@ -77,7 +77,7 @@ export default function Hero() {
             View projects
           </Link>
           <a
-            href="/resume.pdf"
+            href={links.resume}
             className="border-border text-text flex min-h-11 items-center justify-center rounded-[10px] border-[1.5px] px-2 text-center font-semibold md:px-[26px]"
           >
             <span className="md:hidden">Resume</span>
@@ -88,7 +88,7 @@ export default function Hero() {
               above via md:contents, so there's one row of four. */}
           <div className="col-span-2 flex gap-2 md:contents">
             <a
-              href={socialLinks.github}
+              href={links.github}
               target="_blank"
               rel="noreferrer"
               className="bg-surface text-text flex min-h-11 flex-1 items-center justify-center gap-1 rounded-[10px] px-3.5 text-sm font-medium md:flex-none md:px-[18px]"
@@ -98,7 +98,7 @@ export default function Hero() {
               <span className="sr-only">(opens in a new tab)</span>
             </a>
             <a
-              href={socialLinks.linkedin}
+              href={links.linkedin}
               target="_blank"
               rel="noreferrer"
               className="bg-surface text-text flex min-h-11 flex-1 items-center justify-center gap-1 rounded-[10px] px-3.5 text-sm font-medium md:flex-none md:px-[18px]"

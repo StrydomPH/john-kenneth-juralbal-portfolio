@@ -181,21 +181,35 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   one — matches the `linkCols` prop (`'1fr'` vs `'repeat(2, 1fr)'`) in the
   mockup's data.
 
-## Contact (spec 08)
+## Contact (spec 08 — built)
 
-- Section: `bg: band`, white text, `bandMuted` for the body line.
+- Section: `bg: band`, white text, `bandMuted` for the body line. Three
+  new tokens added for this spec: `band-ink`, `band-muted`,
+  `band-border` — fixed values, no `.dark` override, since the mockup's
+  own `bandInk`/`bandMuted`/`bandBorder` are identical in its light and
+  dark theme objects (the whole band stays the one dark blue regardless
+  of site theme).
 - Body: 17px, `max-width: 560px`.
 - Buttons grid: phone 3 columns, desktop 4; "Email me" spans the full
   width on phones (`grid-column: 1 / -1`) and sits as a normal cell on
   desktop. Email button: white bg, `bandInk` text, weight 600, `padding:
   15px 16px`. The other three: `1.5px solid bandBorder`, white text,
-  weight 600, 15px, `padding: 13px 6px`.
+  weight 600, 15px, `padding: 13px 6px`. Built with `min-h-11` added on
+  top of the mockup's padding, so the written spec's "every button at
+  least 44px" holds regardless of padding/font rounding.
 
-## Footer (spec 02 — already built, confirmed matching)
+## Footer (spec 02 — border/text-color mismatch fixed in spec 08)
 
 - `bg: band`, `border-top: 1px solid bandBorder`, `padding: 18px 20px`.
 - `bandMuted` copyright text, 13px; "Back to top" link is solid white,
-  weight 600 — already matches `Footer.tsx`.
+  weight 600. The border-top and `bandMuted` copyright color were
+  missing from the original `Footer.tsx` (copyright was plain white) —
+  this page's earlier note calling it "already matching" was wrong.
+  Fixed while adding the `band-*` tokens for spec 08's Contact section,
+  since Footer needed the same two tokens. Padding is still the
+  Container's `px-5 md:px-6` + `py-6` (20/24px, 24px), not the mockup's
+  exact `18px 20px` — a pre-existing spec-02 choice, left as is since
+  fixing it isn't part of spec 08's own scope.
 
 ## Case study page (spec 05)
 
