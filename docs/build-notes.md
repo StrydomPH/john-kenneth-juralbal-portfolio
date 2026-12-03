@@ -970,3 +970,83 @@ to check.
 - [x] A push to `main` redeploys within minutes — confirmed: this
   commit's predecessor (`b010660`) is what's live right now.
 - [x] The README has the live link, a screenshot and run instructions.
+
+---
+
+## 11 · Admin page (Phase 2) — Step 1: database
+
+Phase 1 is live, so `CLAUDE.md`'s Phase 2 guardrail is open. Spec 11 has
+six steps; this is only Step 1 (Database) — the user confirmed there's
+no Supabase project yet, and `getProjects()`/`getProjectBySlug()` run at
+**build time** for static generation, so swapping them to query
+Supabase before a real project exists would break `npm run build`
+outright with nothing to verify any of it against. Steps 2–6 (data
+source swap, lockdown, login, admin screens, Server Actions) wait for
+the user to create the project and send back real credentials — same
+split as spec 10's "I can't sign up for Vercel for you."
+
+### What was built
+
+- `supabase/schema.sql`: the `projects` table (every `Project` field
+  from `src/types/project.ts`, `snake_case`, plus the four columns the
+  spec adds — `id`, `published`, `created_at`, `updated_at`), an
+  `updated_at` trigger, RLS enabled with two policies, the
+  `project-images` Storage bucket and its two policies, and two
+  `INSERT`s seeding the table with the two live projects' exact current
+  content (copied from `content/projects/*.md`, `published = true` for
+  both — matching their current live visibility).
+- `docs/supabase-setup.md`: the exact dashboard steps — create the
+  project, run `schema.sql` in the SQL Editor, create the one admin
+  user (Auto Confirm on, since there's no email flow set up yet), turn
+  off public sign-ups, and where to copy the Project URL + anon key
+  from. Explicit about **never** sending me the `service_role` key —
+  this app is designed to never need it anywhere.
+- Installed `@supabase/supabase-js` and `@supabase/ssr` (the current,
+  non-deprecated packages for Next.js App Router — not the older
+  `@supabase/auth-helpers-nextjs`), ready for Step 2. No other source
+  changed.
+
+### Decisions and why
+
+- **Two RLS policies, not three.** A single `for all` policy already
+  covers select/insert/update/delete for the `authenticated` role, so
+  there's no separate "authenticated can read all" policy needed on top
+  of it — just that policy plus "public can read published rows."
+- **Not `auth.uid()`-pinned to a specific admin ID.** Supabase sign-ups
+  will be off and exactly one user will ever exist once step 3 of the
+  setup doc is done, so "only your user can write" is already true for
+  *any* authenticated session — there's no second user who could ever
+  log in to test the difference. Pinning to a specific UUID would need
+  a second SQL step after the user exists (its ID isn't known until
+  then) for no real gain here. Worth tightening later only if a second
+  Supabase Auth user is ever added for some other reason.
+- **`"order"` kept as the column name**, quoted everywhere in the SQL
+  since it's a reserved word, rather than renaming it in the database —
+  avoids the column and `Project.order` (`src/types/project.ts`)
+  diverging for no reason.
+- **`start_date` is `text`, not a SQL `date`** — matches the existing
+  Zod regex (`^\d{4}-\d{2}$`) and `formatStartDate()`'s string-split
+  parsing in `src/app/projects/[slug]/page.tsx`. Neither needs to
+  change once Step 2 swaps the data source.
+- **Seed data is the real content, not placeholders** — the table
+  starts in exactly the state the live Markdown-backed site is already
+  in, so Step 2's swap is a true like-for-like replacement, not a
+  content regression to notice and fix.
+- **`project-images` bucket is public-read, authenticated-write** — the
+  public case study pages must keep showing screenshots with no login;
+  only the signed-in admin can upload/replace/delete them.
+
+### Interview answers
+
+- `11-admin-page.md`'s interview questions ("How do you make sure only
+  you can edit projects?", "authentication vs. authorization", "why
+  check the user again in the Server Action", "where do secret keys
+  live") are answered once Steps 3–6 actually exist to describe —
+  deferred to that section.
+
+### Open — waiting on the user
+
+- Create the Supabase project, run `supabase/schema.sql`, create the
+  one admin user, turn off sign-ups, and send back the Project URL +
+  anon key (`docs/supabase-setup.md` has the exact steps). Everything
+  else in spec 11 is blocked on this.
