@@ -541,3 +541,58 @@ background exactly as spec 03 intended ("especially in dark mode").
 - `docs/portfolio-content.md`'s screenshot/demo-video checklist items are
   still unchecked.
 - Real-phone check still needed (every spec's standing "Done when" item).
+
+---
+
+## 06 · About section
+
+### What was built
+
+- `src/data/about.ts`: `bio` string and a `credentials` array (Education,
+  Certification), mirroring `facts.ts`'s pattern.
+- `src/components/SplitSection.tsx`: the reusable "heading left, content
+  right on desktop; heading above content on phones" layout spec 06 asks
+  for, so spec 07 (Skills) can reuse it instead of copy-pasting the same
+  flex-wrap trick.
+- `src/components/About.tsx`: the bio paragraph plus a 2-card grid
+  (Education/Certification), built on `SplitSection`.
+- Wired `<About />` into `src/app/page.tsx`, replacing its `Placeholder`
+  stub.
+
+### Decisions and why
+
+- **Card text follows the written spec, not the mockup's abbreviations.**
+  The mockup shortens to "BS Computer Engineering" and "University of
+  Rizal System – Antipolo"; `06-about.md` spells out "Bachelor of Science
+  in Computer Engineering" and "...Antipolo Campus" and its own "Done
+  when" requires matching the content doc exactly — more specific than
+  the mockup, so the spec wins (CLAUDE.md's resolution rule).
+- **`SplitSection` uses the mockup's flex-wrap trick** (`flex-[1_1_240px]`
+  heading, `flex-[999_1_520px]` content) instead of a breakpoint, because
+  that's what actually produces "stacks on phones, side by side once
+  there's room for both" with no media query — the written spec only
+  says "desktop/phone" loosely.
+- **`max-w-prose` for the bio paragraph** — Tailwind's 65ch is a direct
+  match for the spec's "no wider than about 65 characters per line."
+- **Cards grid is `grid-cols-2` from `md:` up**, not the mockup's
+  `auto-fit, minmax(240px, 1fr)` — same reasoning as the projects grid
+  and case study details box: the written spec states the column count
+  directly.
+- **Credential label is an `<h3 className="font-sans">`**, overriding
+  `globals.css`'s default (h1–h3 are Space Grotesk) so "EDUCATION" /
+  "CERTIFICATION" stay Inter like the mockup, while still giving the
+  page a real heading for screen readers under "About."
+- **Data lives in `about.ts`**, not inline JSX, so copy edits (e.g. a
+  finished certification date) don't touch component code — same split
+  as `facts.ts`.
+
+### Interview answers
+
+- `06-about.md` has no "Interview questions" section (unlike specs 04/05),
+  so there's nothing to answer here.
+
+### Open
+
+- Every claim in the bio/credentials must match the resume — user-only
+  check (06-about.md's "Done when").
+- Real-phone check still needed (standing item).

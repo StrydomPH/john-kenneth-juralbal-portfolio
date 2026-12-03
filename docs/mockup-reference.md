@@ -110,13 +110,25 @@ on phones (240px min can't fit beside 520px min) while sitting side by
 side once there's room for both, with no media query needed. `<h2>`:
 Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
 
-## About (spec 06)
+## About (spec 06 — built)
 
-- Body text: 17px, `line-height: 1.7`, `muted`, `max-width: 640px`.
+- Body text: 17px, `line-height: 1.7`, `muted`, `max-width: 640px`. Built
+  as `max-w-prose` (Tailwind's 65ch) — a direct match for
+  `06-about.md`'s "about 65 characters per line."
 - Education/Certification cards: `auto-fit, minmax(240px, 1fr)` grid,
   `gap: 12px`; each card `padding: 18px`, `border: 1px solid border`,
   `radius: 14px`, `bg: surface`. Label: 12px/weight 600/uppercase/`muted`/
-  `letter-spacing: 0.06em`. Title: bold. Details: `muted`, 15px.
+  `letter-spacing: 0.06em`. Title: bold. Details: `muted`, 15px. Built as
+  a fixed single column on phones, `md:grid-cols-2` grid instead of
+  auto-fit — same reasoning as the projects grid and case study details
+  box (`06-about.md` states the column count directly).
+- Card text itself: the mockup abbreviates ("BS Computer Engineering",
+  "...Antipolo"); `06-about.md` spells out the full title and campus
+  name and its "Done when" requires matching the content doc exactly, so
+  the written spec's wording wins here, not the mockup's shortened copy.
+- Heading/content split layout: built as the reusable `SplitSection`
+  component (shared with Skills, spec 07) using the mockup's flex-wrap
+  values from "Section heading layout" above.
 
 ## Projects section (spec 04)
 
