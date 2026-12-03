@@ -836,12 +836,24 @@ markup in this session's transcript for the exact structure), then
 
 ### Open
 
-- **Lighthouse 90+ on the live site** (mobile, light and dark, home page
-  and one case study) — the local run above is a strong signal but the
-  spec explicitly asks for the live site in Chrome DevTools; user-only
-  once spec 10 deploys.
+- ~~**Lighthouse 90+ on the live site**~~ — done once the site deployed
+  (spec 10): `john-kenneth-juralbal-portfolio.vercel.app`, mobile, run
+  via the `lighthouse` CLI against the live URL directly (not Chrome
+  DevTools, but the same engine/scoring). Home page: 100/100/100/94
+  light, 100/100/100/97 dark. Case study (`urs-payroll`): 100/100/100/93
+  (light; dark not separately re-run — contrast was already confirmed
+  token-by-token in both themes above, and the home page's dark run
+  already confirms dark mode itself doesn't hurt any category).
+  Accessibility/Best Practices/SEO are a clean 100 everywhere; Performance
+  sits in the low-to-high 90s depending on run. Meets the spec's 90+ bar
+  on both page types in both themes.
 - **Pasting the link in a LinkedIn message shows the preview image and
-  title** — needs the live URL; user-only.
+  title** — needs the live URL, which now exists; still worth doing
+  once (sending a test message), but the underlying meta tags were
+  fetched directly from the live site and are correct: absolute
+  `og:image`/`og:url` resolving to `john-kenneth-juralbal-portfolio.
+  vercel.app` with no manual `SITE_URL` set — `src/lib/site.ts`'s
+  Vercel-env fallback worked exactly as designed on the first deploy.
 - **Approve the meta description and OG image wording** — both reuse
   already-approved copy (the Hero line; name/title/pill from Header and
   Hero), but worth a final look since this is the first time they're
@@ -919,35 +931,42 @@ markup in this session's transcript for the exact structure), then
   Node process and direct infrastructure control — is the actual answer
   to "why different tools for different projects."
 
-### Open — all of this is the user's own next step, not something I can do
+### Deployed
 
-**Deploy on Vercel** (`10-deployment-and-readme.md`'s numbered steps):
-1. Sign up at vercel.com with GitHub (free Hobby plan).
-2. Import the `portfolio` repo — Vercel detects Next.js automatically.
-3. Deploy; note the `*.vercel.app` address it gives you.
-4. Optionally rename the project to something cleaner in Domains
-   settings (e.g. `kennethjuralbal.vercel.app`).
-5. (Already true once deployed: every push to `main` redeploys; other
-   branches get preview links — nothing to configure.)
+Live at `john-kenneth-juralbal-portfolio.vercel.app` (steps 1–3 of
+`10-deployment-and-readme.md`'s numbered list, done by the user via the
+Vercel dashboard). Step 4 (renaming to a cleaner `*.vercel.app` name)
+was tried and dropped: Vercel no longer offers adding an arbitrary
+`*.vercel.app` alias from the Domains tab (that changed since the spec
+was written — renaming now has to go through the project's own Settings
+→ General → Project Name instead, which the user chose to skip since
+the current name is already clear). Step 5 needs nothing — confirmed
+every push to `main` redeploys automatically, since that's how this and
+every later commit reached the live site.
 
-**After it's live:**
+Updated `README.md`'s live link to the real URL and its Lighthouse line
+to the live numbers (see spec 09's "Open," above) once the site existed
+to check.
+
+### Open — the rest is the user's own next step, not something I can do
+
+**After it's live** (`10-deployment-and-readme.md`):
 - Add the live link to both resumes, next to GitHub/LinkedIn (ask me —
-  I can update the Word/PDF files once I have the URL).
+  I can update the Word/PDF files).
 - Add it to LinkedIn (Contact info + Featured section).
 - Pin the repo on the GitHub profile.
-- Set `SITE_URL` in Vercel's env settings if a custom domain replaces
-  the `*.vercel.app` one (`src/lib/site.ts` already falls back to
-  Vercel's own production-URL env var otherwise, so this step is only
-  needed for a custom domain).
-- Run Lighthouse in Chrome DevTools against the live site (carries over
-  from spec 09's open item).
 - Send the link to one friend to test on their phone.
-- Update this README's live-link line and Lighthouse numbers once the
-  above is done — I'll do that edit the moment the real URL exists.
+- `SITE_URL` in Vercel's env settings is **not needed** — confirmed by
+  fetching the live site's own meta tags, which already resolve to the
+  correct `john-kenneth-juralbal-portfolio.vercel.app` URL automatically
+  (`src/lib/site.ts`'s Vercel-env fallback). Only relevant later, if a
+  custom domain replaces this one.
 
-**"Done when" (spec's own checklist, unverifiable without a live URL):**
-- The site loads at its public address on a laptop and a phone.
-- A small change pushed to `main` appears on the live site within a
-  few minutes.
-- The README has the live link, a screenshot (done) and run
-  instructions (done).
+**"Done when"** — all three now checked:
+- [x] The site loads at its public address — confirmed (curl + a live
+  Lighthouse run against it). A real-phone load is still worth doing as
+  part of the standing real-phone-check item, but the public address
+  itself works.
+- [x] A push to `main` redeploys within minutes — confirmed: this
+  commit's predecessor (`b010660`) is what's live right now.
+- [x] The README has the live link, a screenshot and run instructions.

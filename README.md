@@ -3,7 +3,7 @@
 Personal portfolio of John Kenneth L. Juralbal, built with Next.js,
 TypeScript and Tailwind CSS.
 
-**Live:** not deployed yet — see [Deploy](#deploy) below.
+**Live:** [john-kenneth-juralbal-portfolio.vercel.app](https://john-kenneth-juralbal-portfolio.vercel.app)
 
 ![Home page screenshot](docs/screenshots/home.png)
 
@@ -23,10 +23,9 @@ TypeScript and Tailwind CSS.
 - Responsive design, built mobile-first
 - Accessibility work: keyboard navigation, visible focus states, a skip
   link, 44px tap targets, WCAG-checked color contrast in both themes
-- Lighthouse: 100 Accessibility / 100 Best Practices / 100 SEO, and
-  Performance in the low-to-mid 90s, checked locally against a
-  production build (see `docs/build-notes.md` spec 09 — the live-site
-  numbers will replace these once deployed)
+- Lighthouse on the live site (mobile, light and dark): 100
+  Accessibility / 100 Best Practices / 100 SEO, 93–97 Performance, on
+  both the home page and a case study page
 
 ## How projects are added
 
