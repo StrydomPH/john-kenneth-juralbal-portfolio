@@ -1,0 +1,5 @@
+@import "tailwindcss";
+
+/* Theme tokens (bg, surface, border, text, muted, accent, chip, band, ...)
+   and dark-mode wiring are added in spec 02, per 00-overview.md's color
+   table. Left bare for now so spec 01 stays a clean baseline. */
