@@ -1,7 +1,8 @@
-// Shape every project must fit, whether it comes from a Markdown file
-// (Phase 1) or Supabase (Phase 2) — see 04-projects-section.md Part A.
-// src/lib/projects.ts validates frontmatter against a Zod schema tied to
-// this type with `satisfies`, so the two can't drift apart.
+// Shape every project must fit. Phase 1 read this from Markdown files;
+// Phase 2 (spec 11) reads it from Supabase's `projects` table
+// (supabase/schema.sql) instead — src/lib/projects.ts validates rows
+// against a Zod schema tied to this type with `satisfies`, so the two
+// can't drift apart.
 export type ProjectImage = {
   src: string;
   alt: string;
@@ -9,6 +10,10 @@ export type ProjectImage = {
 };
 
 export type Project = {
+  // Supabase's row id — not in Phase 1's Markdown frontmatter, since a
+  // file didn't need one; the admin edit/delete/reorder actions address
+  // a project by this, not by slug (slug can change, this can't).
+  id: string;
   slug: string;
   title: string;
   summary: string;
@@ -40,4 +45,10 @@ export type Project = {
   featured: boolean;
   order: number;
   body: string;
+  // Public pages only ever see published=true rows (src/lib/projects.ts
+  // filters it before this type is even built) — it's on the type
+  // anyway because the admin table has to show and toggle it.
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
 };

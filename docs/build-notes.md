@@ -1050,3 +1050,176 @@ split as spec 10's "I can't sign up for Vercel for you."
   one admin user, turn off sign-ups, and send back the Project URL +
   anon key (`docs/supabase-setup.md` has the exact steps). Everything
   else in spec 11 is blocked on this.
+
+---
+
+## 11 · Admin page (Phase 2) — Steps 2–6: the rest of it
+
+With the Supabase project, schema and admin user in place (confirmed
+live), built everything spec 11's remaining steps ask for and tested
+all of it against the real database — not just a build check.
+
+### What was built
+
+- **Route restructure**: `src/app/` split into `(marketing)` (every
+  existing public page, moved unchanged) and `(admin)` — two separate
+  root layouts, Next's supported pattern for "public site" vs. "private
+  tool" shells with no shared chrome. `src/lib/fonts.ts` is the one
+  place `next/font` is configured now, so both layouts stay in sync.
+- **`src/middleware.ts`**: redirects a signed-out visitor from any
+  `/admin/*` page to `/admin/login`, and a signed-in one away from
+  `/admin/login` back to `/admin`. Layer 1 of the spec's three.
+- **`src/lib/supabase/server.ts`** (cookie-aware client, for Server
+  Components/Actions with a real request) and a plain cookie-free
+  client inside `src/lib/projects.ts` (for the public reads and
+  `generateStaticParams`, which has no request to read cookies from).
+- **`src/lib/projects.ts`**: `getProjects()`/`getProjectBySlug()` now
+  query Supabase (filtered to `published = true`) instead of reading
+  Markdown; same names, same signatures, so no public page changed.
+  Added `getAllProjectsAdmin()`/`getProjectByIdAdmin()` (no `published`
+  filter, admin-only) and `getPublishedSlugs()` (the
+  `generateStaticParams`-safe one).
+- **`src/types/project.ts`**: added `id`, `published`, `createdAt`,
+  `updatedAt`.
+- **Auth**: `/admin/login` (email + password), a `signIn` Server Action,
+  a `signOut` action with a button on the admin table.
+- **`/admin`**: a table of every project regardless of `published`,
+  with Publish/Unpublish, Edit, Delete (with a real `confirm()`), and
+  up/down reorder buttons — all plain `<form>`s except the one Delete
+  button that needs `confirm()`'s browser dialog.
+- **`/admin/projects/new`, `/admin/projects/[id]/edit`**:
+  `ProjectForm.tsx`, one Client Component shared by both — a field per
+  `Project` property, a Markdown `<textarea>` with a live preview
+  (reusing `CaseStudyBody` directly, so the preview is pixel-identical
+  to the real case study page), and file-upload buttons for the cover
+  image and each screenshot.
+- **`src/app/(admin)/admin/actions.ts`**: `createProject`,
+  `updateProject`, `deleteProject`, `togglePublished`, `reorderProject`,
+  `uploadProjectImage`, `signOut` — every one calls `requireUser()`
+  first (layer 2), validates with `projectFormSchema`
+  (`src/lib/validation/project.ts`), and calls `revalidatePath` on
+  success.
+- **`next.config.ts`**: allow-listed the Supabase Storage hostname
+  (derived from `NEXT_PUBLIC_SUPABASE_URL`, not hardcoded) so
+  `next/image` will serve uploaded screenshots.
+- Three new `danger`/`danger-bg`/`danger-border` color tokens in
+  `globals.css`, for the admin area's error messages and delete button.
+
+### Decisions and why
+
+- **Public reads use a cookie-free client; admin reads use the
+  cookie-aware one.** Tried the cookie-aware client everywhere first
+  (simpler, one client) — it broke `npm run build` outright: Cache
+  Components treats touching `cookies()` as dynamic, runtime data, which
+  made the home page un-prerenderable even for an anonymous visitor
+  with no session to read. Splitting the two preserves spec 09's
+  static-generation performance work for the public site, since public
+  pages never needed session-awareness in the first place.
+- **`"use cache"` on `getProjects()`/`getProjectBySlug()`.** Even the
+  cookie-free client's `fetch()` is "uncached data" to Cache Components.
+  Same pattern `Footer.tsx`'s `CurrentYear()` already uses — and since
+  every admin write action calls `revalidatePath`, a saved change still
+  shows up immediately despite the cache.
+- **`export const instant = false` on the whole `(admin)` layout**, not
+  per-page — every page under it reads an auth cookie or `searchParams`
+  one way or another, so there's nothing there Cache Components' static
+  prerendering could help with anyway.
+- **`src/middleware.ts`, not a root `middleware.ts`.** Next.js expects
+  middleware co-located with `src/` once a project uses that directory
+  — placing it at the project root (my first attempt) meant it silently
+  never ran at all, which live testing caught immediately: `/admin`
+  rendered the real table with no session. Worth flagging here loudly
+  since nothing in the build or typecheck would have caught it.
+- **Two `GRANT`s added to `schema.sql`, run live after the fact.**
+  Supabase's Table Editor applies baseline `GRANT`s automatically when
+  you create a table through the UI; raw SQL in the SQL Editor doesn't.
+  Postgres checks those grants *before* RLS ever runs, so without them
+  every query failed with "permission denied," not an RLS-related
+  message — easy to mistake for an RLS bug. Fixed in the committed
+  schema file and applied to the live database.
+- **Stack is one comma-separated field, images are one JSON-serialized
+  hidden input.** `11-admin-page.md` asks for "a form for every field,"
+  not a polished tag/gallery editor, for a tool exactly one person uses.
+- **No `auth.uid()`-pinned RLS** (decided in Step 1, confirmed still
+  right here): sign-ups are off, so "authenticated" can only ever be
+  the one admin account created in `docs/supabase-setup.md`.
+
+### Interview answers
+
+- **"How do you make sure only you can edit projects?"** Three
+  independent layers: `src/middleware.ts` redirects a signed-out
+  request away from any `/admin` page before it renders; every Server
+  Action in `actions.ts` calls `requireUser()` and throws if there's no
+  session, regardless of what middleware already did; and Postgres
+  Row Level Security (`supabase/schema.sql`) refuses the write at the
+  database level even if the first two were somehow bypassed —
+  confirmed live by sending a raw, signed-out `fetch` straight at
+  Supabase's REST API and getting back `42501: new row violates row-
+  level security policy`, not just trusting that the policy exists.
+- **"Authentication vs. authorization?"** Authentication is proving
+  *who* you are — Supabase Auth's `signInWithPassword` checking an
+  email/password pair. Authorization is what that identity is
+  *allowed to do* once known — here, the RLS policies and the
+  `requireUser()` checks, which don't care how you authenticated, only
+  whether you did.
+- **"Why check the user again in the Server Action if middleware
+  already did?"** Middleware only guards a page *navigation* through
+  its matcher. A Server Action is its own callable endpoint — a request
+  aimed straight at it (not through a page load) skips middleware
+  entirely. `requireUser()` is the real gate; middleware is the one that
+  makes a signed-out visitor's experience clean (a redirect instead of
+  an error) before they'd ever get that far.
+- **"Where do secret keys live, and which must never reach the
+  browser?"** `NEXT_PUBLIC_SUPABASE_URL` and the publishable/anon key
+  are meant for the browser — RLS, not key secrecy, is what protects
+  the data behind them. `.env.local` (gitignored) holds both locally;
+  Vercel's project env settings hold them in production. The
+  `service_role` key, which bypasses RLS entirely, never appears
+  anywhere in this app — not in an env var, not on the server, not in
+  the browser — confirmed by grepping the whole repo for the literal
+  string "service_role" and finding only this explanatory comment and
+  these docs, never a real key.
+
+### Verified live (not just built)
+
+- `npm run build` succeeds against the real Supabase project — home
+  page and both case studies statically prerendered, `/admin/*` all
+  dynamic.
+- Public pages read real data from Supabase (confirmed the Markdown
+  files' exact content now round-trips through the database).
+- `/admin` and `/admin/projects/new` both redirect to `/admin/login`
+  when signed out; signing in with the real admin account reaches the
+  table; wrong password shows "Incorrect email or password"; signing out
+  re-locks both routes.
+- Created, published, edited, reordered (with the public home page's
+  order updating immediately both times) and deleted a real test
+  project — the public site never showed it until it was published,
+  and stopped showing it the moment it was deleted.
+- Uploaded a real file through the cover-image control; it landed in
+  Supabase Storage's `project-images` bucket and its returned URL is
+  publicly fetchable with no auth (checked directly with `curl`, not
+  just inside the app).
+- The signed-out-write RLS check above.
+
+### Open
+
+- **Confirm an uploaded screenshot actually renders on the live case
+  study page once deployed.** The upload itself works and the stored
+  URL is genuinely public (verified above), but `next/image` couldn't
+  preview it in *this* local dev environment — this machine's network
+  resolves the Supabase hostname to a `64:ff9b::/96` address (a NAT64
+  pattern), which Next's image proxy treats as a possible SSRF target
+  and refuses by default (`images.dangerouslyAllowLocalIP`). That's a
+  local-network artifact, not a code or config bug, and not something
+  to weaken SSRF protection over; Vercel's network won't have it. Needs
+  one real check after deploying.
+- Clean up two leftover test images in the `project-images` bucket from
+  this session's upload test (harmless, unreferenced by any project,
+  but worth deleting next time the Storage dashboard is open).
+- `README.md`'s Features list could mention the admin feature once it's
+  deployed and re-checked live — `11-admin-page.md`'s "Done when" asks
+  for this, without listing any keys (it won't — none exist in this
+  app to list).
+- Real-phone check still needed (standing item) — now also covers
+  whether the admin form is usable on a phone, though it's a one-person
+  tool so this matters less than the public site.

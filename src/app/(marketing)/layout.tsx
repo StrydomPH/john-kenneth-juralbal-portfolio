@@ -1,23 +1,10 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { siteUrl } from "@/lib/site";
-import "./globals.css";
-
-// next/font downloads and self-hosts these at build time (no request to
-// Google at runtime) and exposes each as a CSS variable, which globals.css
-// then maps to font-sans / font-display.
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-});
+import { inter, spaceGrotesk } from "@/lib/fonts";
+import "../globals.css";
 
 // Description is the Hero line verbatim (docs/portfolio-content.md's
 // "Hero line") — kept as a literal here, not imported from Hero.tsx,
@@ -42,11 +29,17 @@ export const metadata: Metadata = {
   },
 };
 
+// One of two root layouts (spec 11 split the site: the (admin) group
+// has its own, with no public nav/footer — Next.js's supported
+// "multiple root layouts" pattern for exactly this case). Each renders
+// its own <html>/<body>, so moving this file into (marketing) didn't
+// change anything public pages do.
+//
 // Server Component by default (no "use client"): it renders on the server
 // and ships no JS of its own. ThemeProvider is a Client Component, but
 // wrapping children in one doesn't turn this layout into a Client
 // Component too — only ThemeProvider's own code runs in the browser.
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
     // suppressHydrationWarning: next-themes sets the dark class on <html>
     // via an inline script before React hydrates, so the class React

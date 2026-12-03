@@ -57,6 +57,16 @@ before update on projects
 for each row
 execute function set_projects_updated_at();
 
+-- Postgres checks table-level GRANTs before it ever evaluates an RLS
+-- policy — Supabase's Table Editor applies these automatically when you
+-- create a table through the UI, but a table created via raw SQL (like
+-- this file) doesn't get them for free. RLS below is the real,
+-- fine-grained gate (e.g. anon still can't write anything despite this
+-- grant, since no policy permits it); this is just the coarse
+-- prerequisite that lets RLS run at all.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on projects to anon, authenticated;
+
 -- Row Level Security. There are exactly two policies, not a separate
 -- "authenticated can read all" one — a single `for all` policy already
 -- covers select/insert/update/delete for the authenticated role, which

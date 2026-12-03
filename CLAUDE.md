@@ -60,10 +60,13 @@ npm run format:check    # Prettier, check only
 - **Server Components by default.** `"use client"` only for the small parts
   that need state or browser events (theme toggle, mobile menu). Reading
   files or env vars only happens in Server Components.
-- **One data access point.** Every page/component reads project data only
-  through `getProjects()` and `getProjectBySlug()` in `src/lib/projects.ts`.
-  Nothing else touches `content/projects/` directly — this is what lets
-  Phase 2 swap Markdown for Supabase without touching any page.
+- **One data access point.** Every public page/component reads project
+  data only through `getProjects()` and `getProjectBySlug()` in
+  `src/lib/projects.ts` (Supabase-backed since spec 11; `content/
+  projects/*.md` is unused, kept only as the original seed content).
+  `getAllProjectsAdmin()`/`getProjectByIdAdmin()` in that same file are
+  the admin-only equivalents (no `published` filter) — nothing outside
+  this file queries the `projects` table directly.
 - The `Project` type lives in `src/types/project.ts`. Skills data lives in
   `src/data/skills.ts`, grouped and rendered with `.map()`, never hand-written
   per tag.

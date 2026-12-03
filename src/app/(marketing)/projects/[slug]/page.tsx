@@ -3,7 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CaseStudyBody from "@/components/CaseStudyBody";
-import { getProjectBySlug, getProjects } from "@/lib/projects";
+import {
+  getProjectBySlug,
+  getProjects,
+  getPublishedSlugs,
+} from "@/lib/projects";
 
 const MONTHS = [
   "January",
@@ -28,12 +32,15 @@ function formatStartDate(startDate: string) {
   return `${MONTHS[Number(month) - 1]} ${year}`;
 }
 
-// Cache Components requires at least one static param, and build-time
-// validation only covers the params returned here — both reasons every
-// real project must be listed, which getProjects() already guarantees.
+// getPublishedSlugs(), not getProjects(): this runs at build time with
+// no incoming request, so it can't use the cookie-aware Supabase client
+// getProjects() needs (src/lib/projects.ts). Cache Components requires
+// at least one static param, and build-time validation only covers the
+// params returned here — both reasons every published project must be
+// listed, which getPublishedSlugs() guarantees.
 export async function generateStaticParams() {
-  const projects = await getProjects();
-  return projects.map(({ slug }) => ({ slug }));
+  const slugs = await getPublishedSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

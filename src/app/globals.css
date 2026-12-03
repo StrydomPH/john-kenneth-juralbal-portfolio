@@ -37,6 +37,15 @@
   --band-ink: #0b2a5b;
   --band-muted: #c9daf2;
   --band-border: #3d5f92;
+  /* Spec 11 addition: error/destructive states in the admin area (a
+     failed sign-in, a delete confirmation) — not in 00-overview.md's
+     table since the public site never needed a second hue. "One accent
+     blue, no other hues" was about marketing-page design, not about
+     leaving admin with no way to signal "this failed" or "this deletes
+     something" other than text alone. */
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
 }
 
 .dark {
@@ -54,6 +63,9 @@
   --ring: #1f3758;
   --pill-text: #93c5fd;
   --callout: #12284a;
+  --danger: #fca5a5;
+  --danger-bg: #450a0a;
+  --danger-border: #7f1d1d;
 }
 
 /* Registers the tokens above as real Tailwind colors (bg-bg, bg-surface,
@@ -79,6 +91,9 @@
   --color-band-ink: var(--band-ink);
   --color-band-muted: var(--band-muted);
   --color-band-border: var(--band-border);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);
