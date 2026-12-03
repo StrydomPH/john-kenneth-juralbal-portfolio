@@ -247,3 +247,75 @@ breakpoint font sizes).
 - Also tightened the header row to the mockup's exact `padding: 10px
   20px` / `min-height: 64px` (was an approximate `py-3` with no
   explicit height).
+
+## Spec 03 — Hero section and facts strip
+
+**Built:** `src/components/Hero.tsx` and `src/components/FactsStrip.tsx`,
+two small data files (`src/data/facts.ts`, `src/data/links.ts`), two new
+color tokens (`ring`, `pill-text`), and wired both into `src/app/page.tsx`
+in place of the temporary `<h1>`.
+
+### Decisions and why
+
+- **One grid, not a phone layout and a desktop layout.** `Hero.tsx` is a
+  single CSS grid; every piece of content (photo, pill, h1, line, buttons)
+  appears once in the JSX, and `md:` classes only move *where* it sits in
+  the grid (`col-start`/`row-start`), not duplicate it. That keeps the
+  photo as one `<Image>` — so `preload` only has one image to preload —
+  and means there's exactly one place to fix a typo in the body line.
+  Mixing `col-start-*` with `col-span-*` (or `row-start-*` with
+  `row-span-*`) is risky in Tailwind, because both touch the same CSS
+  shorthand (`grid-column`/`grid-row`) and one can silently cancel the
+  other depending on class order. Used arbitrary values
+  (`[grid-column:1/3]`, `md:row-[1/4]`) instead, which set the exact same
+  property every time.
+- **`preload`, not `priority`.** Next.js 16 deprecated `priority` on
+  `next/image` (`node_modules/next/dist/docs/app/api-reference/components/image.md:294`).
+  `preload` is its direct replacement for a known above-the-fold image
+  like this hero photo.
+- **Two tokens the written spec doesn't list, pulled from the mockup:**
+  `ring` (the pale circle behind the photo) and `pill-text` (the status
+  pill's text/dot — darker than `chip-text` for contrast on the smaller
+  pill). Added to `globals.css`, `CLAUDE.md` and `docs/mockup-reference.md`
+  so they're not a one-off surprise later.
+- **GitHub/LinkedIn buttons bumped to 44px tall.** The mockup draws them
+  at ~42px (`11px` padding + line height). Spec 03's own "Done when" list
+  requires every button at least 44px, so `min-h-11` wins over the
+  drawing — this is exactly the kind of case `CLAUDE.md` means by "the
+  mockup reference wins" only where the *spec* was loose; here the spec is
+  an explicit hard rule, so the rule wins instead.
+- **Location line is phone-only.** The mockup's desktop artboard simply
+  doesn't include "Antipolo City, Philippines" next to the pill — not an
+  omission on my part, the actual design drops it above `md:`. Flagging it
+  here in case that was unintentional on the mockup's side.
+- **Facts strip has no `id`/heading** — it reads as part of the hero's
+  first screen, not a separate section, matching the spec's "directly
+  under the hero" framing. `not-first:border-l` draws the two dividers
+  (Tailwind v4.1's `not-*` variant) instead of a conditional class per
+  index.
+- **No `id="top"` on the hero section.** The footer's "Back to top" link
+  (`#top`) with no matching element on the page scrolls to the very top of
+  the document, which is what's wanted — giving the hero that id would
+  make it scroll to just below the sticky header instead.
+
+### Learn first (spec 03 has no interview questions)
+
+- `next/image` needs `width`/`height` (or `fill`) and `alt`; `sizes` tells
+  the browser which of the generated image sizes to actually download at
+  each viewport width, so it doesn't fetch a 260px image for a 90px slot.
+- `hidden md:inline` / `md:hidden` is how one piece of text becomes two
+  without JS — the browser just never requests the hidden one's layout,
+  and (per spec 02's notes) `display:none` content isn't read by screen
+  readers, so there's no double-announcement.
+- Heading order: this page now has exactly one `<h1>` (the hero name).
+  Section headings in specs 04-08 will be `<h2>`, keeping the outline
+  sequential for screen reader users who navigate by heading.
+
+### Open
+
+- `public/images/profile.jpg` doesn't exist yet — the user will add their
+  own 2x2 ID photo there (confirmed choice over using the mockup's own
+  portrait or a placeholder). Until then the circle shows alt text and a
+  broken-image icon in dev; the production build still succeeds.
+- The phone-only location line (above) is worth a second look once the
+  user can compare against the actual mockup on their own screen.

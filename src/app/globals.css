@@ -20,6 +20,12 @@
   --chip: #e1edff;
   --chip-text: #1e3a8a;
   --band: #0b2a5b;
+  /* Spec 03 additions, pulled from the mockup canvas (not in
+     00-overview.md's table): the hero photo's ring and the status
+     pill's text/dot, which is darker than chip-text for contrast on
+     the smaller pill. */
+  --ring: #dbe8fb;
+  --pill-text: #1e40af;
 }
 
 .dark {
@@ -34,6 +40,8 @@
   --chip: #15305a;
   --chip-text: #cfe1ff;
   --band: #0e2b57;
+  --ring: #1f3758;
+  --pill-text: #93c5fd;
 }
 
 /* Registers the tokens above as real Tailwind colors (bg-bg, bg-surface,
@@ -53,6 +61,8 @@
   --color-chip: var(--chip);
   --color-chip-text: var(--chip-text);
   --color-band: var(--band);
+  --color-ring: var(--ring);
+  --color-pill-text: var(--pill-text);
 
   --font-sans: var(--font-inter);
   --font-display: var(--font-space-grotesk);

@@ -23,6 +23,14 @@ defines one extra token not in `00-overview.md`'s table: a `callout`
 background for the "hard problem" box — `#e8f1ff` light / `#12284a` dark.
 Spec 05 needs a token or inline value for this.)
 
+Spec 03 added two more tokens the mockup uses but `00-overview.md` doesn't
+list, now in `globals.css` and `CLAUDE.md`:
+- `ring` — the pale circle behind the hero photo. `#dbe8fb` light /
+  `#1f3758` dark.
+- `pill-text` — the status pill's text and dot. `#1e40af` light /
+  `#93c5fd` dark. Darker than `chip-text` so it reads on the smaller pill.
+  Spec 04 reuses it for the project card status line.
+
 ## Shape note: two radii, not one
 
 `00-overview.md` says "buttons and inputs rounded-[10px]." The mockup

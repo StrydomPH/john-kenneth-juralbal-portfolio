@@ -1,6 +1,8 @@
 import Container from "@/components/Container";
+import Hero from "@/components/Hero";
+import FactsStrip from "@/components/FactsStrip";
 
-// Section stub for a spec that hasn't been built yet (03-08 fill these
+// Section stub for a spec that hasn't been built yet (04-08 fill these
 // in). scroll-mt-20 keeps the sticky header from covering a section's
 // heading when a nav link jumps straight to its id.
 function Placeholder({ id, title }: { id: string; title: string }) {
@@ -16,8 +18,8 @@ function Placeholder({ id, title }: { id: string; title: string }) {
 export default function Home() {
   return (
     <>
-      {/* Spec 03 replaces this with the real Hero. */}
-      <h1 className="px-5 py-11">John Kenneth L. Juralbal</h1>
+      <Hero />
+      <FactsStrip />
       <Placeholder id="about" title="About" />
       <Placeholder id="projects" title="Projects" />
       <Placeholder id="skills" title="Skills" />
