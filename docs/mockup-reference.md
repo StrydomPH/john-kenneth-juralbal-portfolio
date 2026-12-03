@@ -121,15 +121,23 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
 ## Projects section (spec 04)
 
 - Section: `bg: surface`, `border-top`/`border-bottom: 1px solid border`.
-- Cards grid: `auto-fit, minmax(280px, 1fr)`, `gap: 16px 24px`.
+- Cards grid: mockup uses `auto-fit, minmax(280px, 1fr)`, `gap: 16px 24px`.
+  Built as a fixed `md:grid-cols-2` instead — `04-projects-section.md`
+  states the layout directly ("one column on phones, two side by side
+  from md: up"), which is more specific than the mockup's loose
+  auto-fit, so the written spec wins here (CLAUDE.md: mockup wins only
+  where the spec is loose).
 - Card: `bg` background, `border: 1px solid border`, `radius: 16px`
   (project cards are the one card type actually at the written spec's
   16px — stat/about cards are 14px, see the shape note).
 - Cover: `aspect-ratio: 16/9`.
 - Card body: `padding: 20px`, `gap: 10px`, `flex: 1` so buttons sit at
   the bottom via `margin-top: auto` on the button row.
-- Status line: 13px/weight 600, `pillText` color (not `accent` —
-  worth checking against `04-projects-section.md`'s "small, bold blue").
+- Status line: 13px/weight 600, `pillText` color. Checked against
+  `04-projects-section.md`'s "small, bold blue": `pillText` *is* a blue
+  (`#1e40af` light / `#93c5fd` dark, darker/lighter than `accent` for
+  contrast on small text) — the spec's wording doesn't require the
+  `accent` token specifically. Built as `pillText`, matching the mockup.
 - Title: Space Grotesk 21px.
 - Summary: `muted`, 15px, `line-height: 1.6`.
 - Stack tags: `padding: 4px 10px`, `radius: 6px` (= `rounded-md`), `bg:

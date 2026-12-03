@@ -326,3 +326,114 @@ background exactly as spec 03 intended ("especially in dark mode").
 
 - The phone-only location line (noted above) is worth a second look once
   the user can compare against the actual mockup on their own screen.
+
+## Spec 04 — Project data and the Projects section
+
+### Built
+
+- `src/types/project.ts`: the `Project` and `ProjectImage` types.
+- `src/lib/projects.ts`: `getProjects()` and `getProjectBySlug()`, the
+  one access point for project data, backed by a Zod schema.
+- `content/projects/urs-payroll.md` and `wooden-bizarre.md`, with real
+  copy from `docs/portfolio-content.md` (added to the repo this spec —
+  it's the *Portfolio Content* doc CLAUDE.md's "Content and privacy"
+  section points to, previously only a Claude Docs link I couldn't open
+  from this CLI session).
+- `src/components/ProjectCard.tsx` and `ProjectsSection.tsx`.
+- `src/app/page.tsx`: the `projects` placeholder is now `<ProjectsSection />`.
+
+### Decisions and why
+
+- **Sync `fs` inside `async` functions.** Next.js 16's Cache Components
+  (on since spec 02) treats `await readFile()` during render as uncached
+  data needing `"use cache"` or `<Suspense>`, but synchronous
+  `readFileSync`/`readdirSync` are "predictable values" the prerenderer
+  handles automatically
+  (`node_modules/next/dist/docs/app/getting-started/caching.md:391-447`).
+  `getProjects()`/`getProjectBySlug()` stay `async` per the spec (so
+  Phase 2's database calls don't change the signature), but read files
+  synchronously inside. This is also why a new `.md` file shows up in
+  dev without a restart — verified by temporarily adding a third file
+  and seeing a third card appear, then deleting it.
+- **Zod, not just TypeScript, validates frontmatter.** `gray-matter`
+  returns untyped data, so a missing field would otherwise only surface
+  as `undefined` reaching a component. The schema is pinned to the
+  `Project` type with `satisfies z.ZodType<...>`, so they can't drift
+  apart. A bad file now fails `next build` naming the file and field
+  (verified by temporarily removing `role` from `urs-payroll.md` — the
+  build failed with `content/projects/urs-payroll.md: ✖ Invalid input:
+  expected string, received undefined → at role`, not a runtime crash).
+  Zod was already planned for spec 11's admin form, so this doesn't add
+  a new dependency later.
+- **Added an optional `statusNote` field**, not in the spec's table.
+  The mockup's status line has two halves ("In development · Private
+  repository") and the second half isn't derivable from `status`,
+  `liveUrl` or anything else — both current projects are private repos
+  regardless of status. `ProjectCard` joins `status` and `statusNote`
+  with " · " when it's set.
+- **`coverImage` is optional.** No cover screenshots exist yet. Until
+  one is set, the card shows a plain `bg-chip` box instead of a broken
+  `<Image>` — close to the mockup's own placeholder color.
+- **Summary text:** the spec has one `summary` field for both the card
+  and the case study page, but the source material has two different
+  sentences per project. For payroll, used the case-study version
+  ("A payroll system that all 10 campuses... will use...") — confirmed
+  with the user, and it matches the spec's own example in
+  04-projects-section.md. For Wooden Bizarre, used the card/site-copy
+  version ("Runs a woodworking business's projects...") over the case
+  study's more generic one-line summary, since it actually says what
+  the system does.
+- **Wooden Bizarre's stack tags are the app stack only** (React,
+  Node.js, PostgreSQL, Nginx — matching the mockup), not the full infra
+  list in the content doc (Express, Ubuntu, PM2, Let's Encrypt). The
+  card has room for about four tags before wrapping; the fuller stack
+  can go in spec 05's case study details box instead.
+- **Grid is a fixed `md:grid-cols-2`,** not the mockup's `auto-fit,
+  minmax(280px, 1fr)`. 04-projects-section.md states the layout
+  directly ("one column on phones, two side by side from `md:` up"),
+  which is more specific than the mockup's loose auto-fit, so the
+  written spec wins (recorded in `docs/mockup-reference.md`).
+- **Status line color:** checked the mockup's `pillText` against the
+  spec's "small, bold blue" — `pillText` *is* a blue, just a different
+  shade from `accent` for contrast at 13px. Built as `pillText`,
+  matching the mockup; no conflict after all (recorded in
+  `docs/mockup-reference.md`).
+- **`id="projects"` stays on the `<section>`**, matching About/Skills/
+  Contact, not on the `<h2>` as the spec's prose suggests — this is how
+  the other section stubs already work, and it's what makes the
+  `surface`-colored band start exactly at the scroll target.
+
+### Learn first
+
+- TypeScript optional fields (`?`): used throughout `Project` for data
+  that doesn't exist yet or won't apply to every project.
+- Reading files in a Server Component: `src/lib/projects.ts` never has
+  `"use client"`, so `fs` and `path` are safe to import — this would
+  fail to build in a Client Component.
+- `async`/`await`: both data functions are `async` even though the
+  current implementation is synchronous underneath (see above).
+- `.map()` with a `key`: `ProjectsSection` keys each card on
+  `project.slug` (stable and unique, unlike an array index).
+
+### Interview answers
+
+- **"How would you add a new project to your portfolio?"** Add a new
+  `.md` file to `content/projects/` with the right frontmatter and a
+  Markdown body. `getProjects()` picks it up automatically — no code
+  changes, confirmed by the third-file test above.
+- **"Why did you put all data access in one file?"** So the data source
+  can change without touching any page or component. Phase 2 replaces
+  the inside of `getProjects()`/`getProjectBySlug()` with Supabase
+  queries; every caller keeps working unchanged.
+
+### Open
+
+- No cover screenshots yet. Once the user adds dummy-data screenshots at
+  `public/images/projects/<slug>/cover.png`, set `coverImage` in that
+  project's frontmatter to show them.
+- "Read case study" links to `/projects/<slug>`, which 404s until spec
+  05 builds that route.
+- `docs/portfolio-content.md` is now the copy source of truth in-repo;
+  it also has screenshot/demo-video checklist items still unchecked
+  (dummy-data payroll screenshots, demo video) that matter once spec 05
+  needs them.
