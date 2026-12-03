@@ -854,3 +854,100 @@ markup in this session's transcript for the exact structure), then
 - Real-phone check still needed (standing item) — now also covers that
   the focus ring and skip link are usable with an external keyboard if
   the user has one to test with.
+
+---
+
+## 10 · Deployment and README
+
+### What was built
+
+- **`README.md`**, replacing create-next-app's default text. Every
+  section `10-deployment-and-readme.md` lists: title/one-liner (its
+  exact wording), a live-link line (placeholder — see Open below), a
+  real screenshot of the home page (`docs/screenshots/home.png`), tech
+  stack (read from `package.json`, not guessed), the five Features it
+  names (with spec 09's actual local Lighthouse numbers for the last
+  one), how projects are added (pointing at
+  `content/projects/wooden-bizarre.md` as a real example), run-it-
+  locally steps (from `package.json`'s actual scripts), and the Phase 2
+  admin page under Planned.
+- `docs/screenshots/home.png`: same Playwright-on-the-running-site
+  method as spec 09's OG image, at a desktop width, light mode, full
+  page.
+- No code changes — this spec's checklist is deploy steps and the
+  README; nothing in it touches `src/`. Confirmed `next.config.ts` and
+  `.gitignore` have no deployment blockers already (no secrets tracked;
+  `.env*` and `.vercel` are already ignored).
+
+### Decisions and why
+
+- **The live link is a placeholder, not left blank or guessed.** There's
+  no URL until the user actually deploys (step 1 below), and I have no
+  Vercel/GitHub account access to do that myself. It reads "Not
+  deployed yet — see Deploy below" rather than a fabricated
+  `your-project.vercel.app`, so the README never claims something false.
+  A one-line edit + commit once the real URL exists is cheap — not worth
+  leaving spec 10 open over.
+- **Screenshot taken against the dev server, not a production
+  `next start`.** Tried production first to avoid Next's dev-only
+  floating indicator badge in the shot; hit a stale build/port mismatch
+  (an old background process still bound to the scratch port from spec
+  09's Lighthouse run, serving a build that didn't match the HTML it
+  returned — a leftover from my own verification process, not a site
+  bug, confirmed by a clean `npm run build` immediately after). Simpler
+  fix: stayed on the known-good dev server and just hid
+  `nextjs-portal` (the indicator's custom element) with one injected
+  style rule before the screenshot, instead of debugging a throwaway
+  server.
+- **Lighthouse score in the README uses a range ("low-to-mid 90s"),
+  not a single number** — spec 09's own numbers varied run to run on
+  this machine (93 then 89 then 100 on the same unchanged page); a
+  single precise figure would overstate how exactly that number is
+  known locally. The live-site number (spec 09's open item) will
+  replace this once it exists.
+
+### Interview answers
+
+- **"How is your portfolio deployed?"** Vercel's free Hobby plan,
+  connected directly to the GitHub repo — pushing to `main` triggers a
+  build and redeploy with zero server config, and other branches get
+  their own preview URL automatically. That's a deliberate contrast
+  with Wooden Bizarre, where I set up Nginx, PM2 and Let's Encrypt SSL
+  by hand on an Ubuntu VPS and still maintain that server myself. Being
+  able to speak to both — a managed platform for a small static-ish
+  site, and a hand-run Linux server for one that needs a persistent
+  Node process and direct infrastructure control — is the actual answer
+  to "why different tools for different projects."
+
+### Open — all of this is the user's own next step, not something I can do
+
+**Deploy on Vercel** (`10-deployment-and-readme.md`'s numbered steps):
+1. Sign up at vercel.com with GitHub (free Hobby plan).
+2. Import the `portfolio` repo — Vercel detects Next.js automatically.
+3. Deploy; note the `*.vercel.app` address it gives you.
+4. Optionally rename the project to something cleaner in Domains
+   settings (e.g. `kennethjuralbal.vercel.app`).
+5. (Already true once deployed: every push to `main` redeploys; other
+   branches get preview links — nothing to configure.)
+
+**After it's live:**
+- Add the live link to both resumes, next to GitHub/LinkedIn (ask me —
+  I can update the Word/PDF files once I have the URL).
+- Add it to LinkedIn (Contact info + Featured section).
+- Pin the repo on the GitHub profile.
+- Set `SITE_URL` in Vercel's env settings if a custom domain replaces
+  the `*.vercel.app` one (`src/lib/site.ts` already falls back to
+  Vercel's own production-URL env var otherwise, so this step is only
+  needed for a custom domain).
+- Run Lighthouse in Chrome DevTools against the live site (carries over
+  from spec 09's open item).
+- Send the link to one friend to test on their phone.
+- Update this README's live-link line and Lighthouse numbers once the
+  above is done — I'll do that edit the moment the real URL exists.
+
+**"Done when" (spec's own checklist, unverifiable without a live URL):**
+- The site loads at its public address on a laptop and a phone.
+- A small change pushed to `main` appears on the live site within a
+  few minutes.
+- The README has the live link, a screenshot (done) and run
+  instructions (done).
