@@ -101,5 +101,8 @@ to learn the framework that keeps showing up in job postings.
 - [x] `npm run lint` shows no errors.
 - [ ] Prettier formats a file when you save it. *(Needs the Prettier VS
   Code extension installed locally — see the summary in chat.)*
-- [ ] The code is on GitHub in a public repo. *(Waiting on confirmation —
-  see the summary in chat.)*
+- [x] The code is on GitHub in a public repo:
+  [StrydomPH/john-kenneth-juralbal-portfolio](https://github.com/StrydomPH/john-kenneth-juralbal-portfolio)
+  (the spec's example repo name was `portfolio`; the npm package name
+  stays `portfolio` regardless, since nothing depends on the GitHub repo's
+  name).
