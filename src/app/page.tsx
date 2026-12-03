@@ -1,4 +1,27 @@
-// Starter content only. Spec 03 replaces this with the real Hero section.
+import Container from "@/components/Container";
+
+// Section stub for a spec that hasn't been built yet (03-08 fill these
+// in). scroll-mt-20 keeps the sticky header from covering a section's
+// heading when a nav link jumps straight to its id.
+function Placeholder({ id, title }: { id: string; title: string }) {
+  return (
+    <section id={id} className="scroll-mt-20 py-11 md:py-[88px]">
+      <Container>
+        <h2>{title}</h2>
+      </Container>
+    </section>
+  );
+}
+
 export default function Home() {
-  return <h1>John Kenneth L. Juralbal</h1>;
+  return (
+    <>
+      {/* Spec 03 replaces this with the real Hero. */}
+      <h1 className="px-5 py-11">John Kenneth L. Juralbal</h1>
+      <Placeholder id="about" title="About" />
+      <Placeholder id="projects" title="Projects" />
+      <Placeholder id="skills" title="Skills" />
+      <Placeholder id="contact" title="Let's talk." />
+    </>
+  );
 }

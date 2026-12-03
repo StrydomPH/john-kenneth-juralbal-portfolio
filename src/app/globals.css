@@ -1,5 +1,69 @@
 @import "tailwindcss";
 
-/* Theme tokens (bg, surface, border, text, muted, accent, chip, band, ...)
-   and dark-mode wiring are added in spec 02, per 00-overview.md's color
-   table. Left bare for now so spec 01 stays a clean baseline. */
+/* Switches dark: classes on the .dark class next-themes toggles on <html>,
+   instead of Tailwind's default (the device's prefers-color-scheme). This
+   is what lets the header toggle override the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Color tokens from docs/reference_md/00-overview.md. Values live only
+   here — components use bg-surface, text-muted, etc. and never a typed
+   hex code, so retheming the whole site is a one-file change. */
+:root {
+  --bg: #ffffff;
+  --surface: #f2f7ff;
+  --border: #d6e4f5;
+  --text: #0b1b33;
+  --muted: #475b78;
+  --accent: #1d4ed8;
+  --on-accent: #ffffff;
+  --accent-strong: #1e3a8a;
+  --chip: #e1edff;
+  --chip-text: #1e3a8a;
+  --band: #0b2a5b;
+}
+
+.dark {
+  --bg: #0a1628;
+  --surface: #0f2038;
+  --border: #1f3758;
+  --text: #e7eefa;
+  --muted: #a3b6d1;
+  --accent: #60a5fa;
+  --on-accent: #071225;
+  --accent-strong: #93c5fd;
+  --chip: #15305a;
+  --chip-text: #cfe1ff;
+  --band: #0e2b57;
+}
+
+/* Registers the tokens above as real Tailwind colors (bg-bg, bg-surface,
+   text-muted, border-border, bg-accent, ...) and the two next/font
+   variables as font-sans / font-display. "inline" means Tailwind reads
+   the CSS variable's current value at use-time, so dark mode's redefined
+   values take effect without a rebuild. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-chip: var(--chip);
+  --color-chip-text: var(--chip-text);
+  --color-band: var(--band);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+}
+
+/* Every heading uses Space Grotesk by default, so components don't need
+   to repeat font-display on every <h1>/<h2>/<h3>. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}

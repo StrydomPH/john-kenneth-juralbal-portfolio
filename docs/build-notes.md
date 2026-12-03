@@ -106,3 +106,124 @@ to learn the framework that keeps showing up in job postings.
   (the spec's example repo name was `portfolio`; the npm package name
   stays `portfolio` regardless, since nothing depends on the GitHub repo's
   name).
+
+---
+
+## 02 · Theme, layout, navigation and footer
+
+### What was built
+
+- **Tokens and dark mode** (`src/app/globals.css`): every color from the
+  `00-overview.md` table as a CSS variable under `:root` (light) and
+  `.dark` (dark), registered with `@theme inline` as real Tailwind colors
+  (`bg-bg`, `bg-surface`, `text-muted`, `border-border`, `bg-accent`, …).
+  `@custom-variant dark (&:where(.dark, .dark *));` makes `dark:` follow
+  that class instead of the device setting.
+- **Fonts** (`src/app/layout.tsx`): Space Grotesk and Inter loaded with
+  `next/font/google`, exposed as `--font-space-grotesk` / `--font-inter`,
+  mapped to `font-display` / `font-sans` tokens. `h1`/`h2`/`h3` default to
+  `font-display` in a `@layer base` rule so headings never need to repeat
+  the class.
+- **Dark mode toggle**: `next-themes`' `ThemeProvider` (`attribute="class"`,
+  `defaultTheme="system"`, `enableSystem`), wrapping the app in
+  `layout.tsx`. `<html>` has `suppressHydrationWarning`.
+- **Header** (`src/components/Header.tsx`, Server Component): logo/name
+  link, desktop nav + Resume button + toggle from `md:` up, toggle + menu
+  button on phones. Sticky, bottom border.
+- **`ThemeToggle`** (`"use client"`): one button, both icons always
+  rendered, CSS `dark:` decides which one shows and which `sr-only` label
+  is the accessible name — no theme read in JS, no flash.
+- **`MobileMenu`** (`"use client"`): hamburger/X button with
+  `aria-expanded`/`aria-controls`; its panel (links + Download resume)
+  renders through a **React portal** into `#mobile-menu-portal`, a node
+  Header places as a direct child of its `flex-wrap` row. Escape closes
+  the menu and returns focus to the button.
+- **Footer** (`src/components/Footer.tsx`, Server Component): `band`
+  background, copyright with auto year, "Back to top ↑".
+- **`Container`** and **`src/data/nav.ts`**: the shared content-width
+  wrapper and the nav link list, used by both the desktop nav and the
+  mobile menu.
+- **`src/app/page.tsx`**: four placeholder `<section>` stubs
+  (`about`/`projects`/`skills`/`contact`) with `scroll-mt-20`, so the nav
+  links have something real to scroll to until specs 04–08 fill them in.
+
+### Decisions and why
+
+- **The portal, not a layout trick.** The first version relied on the
+  mobile menu panel having `basis-full` inside a `flex-wrap` row, same
+  idea as the spec's "opens below the header, pushing content down."
+  Testing it in the browser (Playwright, 390px) showed the panel actually
+  rendering squeezed sideways next to the icons instead of wrapping. The
+  bug: the panel was nested inside the *inner* icon-only `<div>` next to
+  the theme toggle, not the *outer* row — and that inner div has no
+  `flex-wrap` of its own, so `basis-full` had nothing to wrap onto.
+  Fixed by having Header render an empty `#mobile-menu-portal` div as a
+  direct, always-present child of the outer row, and having `MobileMenu`
+  render its panel into that node with `createPortal`. This keeps the
+  open/closed state in one Client Component while letting the panel live
+  wherever the layout actually needs it in the DOM.
+- **A lazy `useState` initializer, not `useEffect`, to find that portal
+  node.** `#mobile-menu-portal` is static — Header always renders it, open
+  or closed — so there's nothing to "synchronize" after the fact. Reading
+  it inside a `useEffect` with `setState` passed every lint check except
+  one: `react-hooks/set-state-in-effect`, which flags exactly this
+  pattern because it causes an avoidable extra render on mount. Reading it
+  once via `useState(() => document.getElementById(...))` gets the same
+  value during the component's own initial render instead.
+- **`next/link`, not `<a>`, for in-app navigation.** `eslint-config-next`
+  flags plain `<a>` tags to internal routes (`no-html-link-for-pages`):
+  `Link` lets Next.js prefetch the destination and do a client-side
+  navigation instead of a full page reload. `/resume.pdf` and `#top`
+  stay as plain `<a>` — one is a file download, the other is a same-page
+  scroll, neither is "a page" in the sense that rule cares about.
+- **The footer's year is wrapped in `"use cache"`.** This Next.js install
+  has Cache Components on (`next.config.ts`), which errors on
+  `new Date()` in an ordinary Server Component — reading the clock would
+  silently make an otherwise-static page dynamic on every request. The
+  small cached `CurrentYear()` function computes it once and the default
+  cache profile revalidates it every 15 minutes, so the year is still
+  correct after a new January 1st with no redeploy needed.
+- **No `aria-label` on the theme toggle button.** `aria-label` always wins
+  over visible/`sr-only` text content when a browser computes a button's
+  accessible name. The spec wants the label to say what the button *will
+  do*, and that already has to be CSS-driven (same as the icon swap) to
+  avoid a flash — so the two `sr-only` spans, toggled by the same
+  `dark:` variant as the icons, *are* the accessible name. Adding a
+  static `aria-label` on top would have silently overridden them.
+- **Placeholder sections in `page.tsx`.** The spec builds sections 03–08
+  one at a time, but the header's nav links need real `id`s to scroll to
+  *now* to be testable. Stub `<section>`s with the right `id`s stand in
+  until each real section replaces its stub.
+
+### Interview questions
+
+**"How does your dark mode work, and how do you avoid the flash of the
+wrong theme?"** Every color in the site is a CSS variable, defined once
+under `:root` for light and again under `.dark` for dark — components
+only ever reference the token (`bg-surface`), never the hex value, so
+flipping the `.dark` class on `<html>` re-themes the whole page with no
+JS re-render. `next-themes` is what sets that class: it injects a tiny
+inline `<script>` in `<head>` that runs *before* the page paints, reading
+`localStorage` (or the OS's `prefers-color-scheme` on a first visit) and
+setting the class immediately. Because that happens before React
+hydrates, the server-rendered HTML (which has no class, since the server
+doesn't know the visitor's preference) would otherwise not match the
+browser's DOM by the time React checks — that's what `suppressHydrationWarning`
+on `<html>` is for, and it only suppresses the warning for that one
+attribute, not errors anywhere else on the page.
+
+**"What does mobile-first mean in your CSS?"** Every class with no
+breakpoint prefix (`flex`, `text-lg`, `hidden`) is the default styling and
+applies starting at the smallest screen. `md:` and `lg:` prefixed classes
+then *override* that default from 768px/1024px up. Writing it this
+direction means the phone layout — the one most visitors actually use —
+is never an afterthought bolted on with overrides; the desktop layout is.
+
+**"Why is only the menu and the theme button a Client Component?"**
+Everything else on the page — the logo link, the nav list, the footer —
+is static markup once it's rendered; it never changes in response to a
+click or needs `useState`. `Header` and `Footer` stay Server Components
+(no JS shipped for them at all) and only the two pieces that genuinely
+need browser state and event handlers (`"use client"` on `ThemeToggle` and
+`MobileMenu`) are their own small components. That keeps the JavaScript
+bundle shipped to the browser as small as the page actually requires.
