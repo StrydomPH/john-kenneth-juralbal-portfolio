@@ -596,3 +596,61 @@ background exactly as spec 03 intended ("especially in dark mode").
 - Every claim in the bio/credentials must match the resume — user-only
   check (06-about.md's "Done when").
 - Real-phone check still needed (standing item).
+
+---
+
+## 07 · Skills section
+
+### What was built
+
+- `src/data/skills.ts`: `SkillGroup` type (`name`, `items`, `variant`) and
+  a `skillGroups` array for the five groups in `07-skills.md`'s table
+  (Hardware left out, per the spec).
+- `src/components/Skills.tsx`: a `tagStyles` lookup keyed by `variant`
+  (`"using"` / `"learning"`), rendered on `SplitSection` with
+  `.map()` over groups and items — no tag is hand-written.
+- Wired `<Skills />` into `src/app/page.tsx`, replacing its `Placeholder`
+  stub; updated the stub's comment since only spec 08 (Contact) is left.
+
+### Decisions and why
+
+- **Tag text follows the written spec's table, not the mockup.** The
+  mockup shortens "Linux (Ubuntu) server setup" to "Linux (Ubuntu)";
+  `07-skills.md`'s table is explicit and its "Done when" requires
+  matching the resume, so the spec's fuller wording wins (same rule
+  applied in spec 06 for the About cards).
+- **Style comes from `variant` in the data, not a name check** —
+  `07-skills.md` says explicitly "The style comes from the group's data,
+  not a special case in the markup." `tagStyles.using` /
+  `tagStyles.learning` are looked up by key, so nothing in `Skills.tsx`
+  branches on `group.name === "Currently Learning"`.
+- **`using` = solid `border-border`, transparent background;
+  `learning` = dashed `border-accent` with `bg-chip`/`text-pill-text`** —
+  matches the mockup's `known`/`learning` style objects token-for-token
+  (its `pill` background and `pillText` color are our `chip` and
+  `pill-text` tokens).
+- **Tags are `rounded-md` (6px), not the mockup's 8px** — `00-overview.md`
+  and `CLAUDE.md` state "rounded-md for tags" directly (more specific
+  than the mockup here), and it matches the project-card stack tags
+  already built in spec 04.
+- **Each group's items are a `<ul>`/`<li>` list**, not bare `<span>`s, so
+  a screen reader announces "list, N items" per group — a small
+  accessibility win with no visual change.
+- **Group label is `<h3 className="font-sans">`**, same reasoning as the
+  About cards: stays Inter like the mockup despite `globals.css`'s
+  default, while still being a real heading under "Skills."
+
+### Interview answers
+
+- `07-skills.md` has no "Interview questions" section, so there's
+  nothing to answer here.
+
+### Open
+
+- All groups must match the resume — user-only check (`07-skills.md`'s
+  "Done when").
+- Once the site is live, move TypeScript/Next.js/Tailwind CSS out of
+  "Currently Learning" in `skills.ts` into the real groups, and update
+  the resume/LinkedIn at the same time (`07-skills.md`) — explicitly a
+  later, post-launch step, not done now.
+- Real-phone check still needed (standing item).

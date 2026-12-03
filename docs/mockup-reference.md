@@ -130,6 +130,28 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   component (shared with Skills, spec 07) using the mockup's flex-wrap
   values from "Section heading layout" above.
 
+## Skills (spec 07 — built)
+
+- Groups stack with `gap: 20px` down the content column (the shared
+  `SplitSection` content div already has this gap — no extra value
+  needed). Group label: 13px/weight 600/uppercase/`muted`/
+  `letter-spacing: 0.05em`, `gap: 8px` to its tags.
+- Tags: `flex-wrap`, `gap: 6px`, `padding: 7px 12px`, 15px. "Using" tags
+  (`known` in the mockup): `border: 1px solid border`, transparent
+  background, `text` color. "Currently Learning" tags (`learning`):
+  `border: 1px dashed accent`, `bg: chip` (the mockup's `pill` token,
+  same value), `color: pillText`.
+- Built as the reusable `SplitSection` component (no new layout code).
+  Style for each tag comes from the group's `variant` field in
+  `skills.ts`, matching `07-skills.md`'s "style comes from the group's
+  data, not a special case in the markup."
+- Two deviations from the mockup, both because the written spec is more
+  specific: tags are `rounded-md` (6px) here instead of the mockup's
+  8px — `00-overview.md`/`CLAUDE.md` state "rounded-md for tags"
+  directly; and "Deployment and Tools" keeps the full "Linux (Ubuntu)
+  server setup" text instead of the mockup's shortened "Linux (Ubuntu)"
+  — `07-skills.md`'s table is the one that must match the resume.
+
 ## Projects section (spec 04)
 
 - Section: `bg: surface`, `border-top`/`border-bottom: 1px solid border`.
