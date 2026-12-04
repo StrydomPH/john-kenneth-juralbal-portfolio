@@ -153,4 +153,14 @@
   dialog::backdrop {
     background: var(--scrim);
   }
+
+  /* <dialog> doesn't lock the page's own scroll while open (that's a
+     browser gap, not something showModal() handles) — the case study
+     screenshot viewer (ScreenshotViewer.tsx) is tall enough on phones
+     that the page behind it would otherwise scroll along with it.
+     One rule covers every <dialog> on the site, including the admin
+     delete confirm, instead of JS that adds/removes a body class. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }

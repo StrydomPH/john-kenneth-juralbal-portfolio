@@ -1408,3 +1408,92 @@ user from the live site.
 - Carried over, unrelated to this fix: the NAT64/SSRF local dev
   limitation, and the two leftover test images in the Supabase
   `project-images` bucket.
+
+## 13 · Screenshot viewer
+
+### What was built
+
+Every screenshot on a case study page (the cover image and each
+gallery image) is now clickable, opening a larger view: a modal with
+Previous/Next, a "n / total" counter, a caption if the image has one,
+and a close button. Requested after the blur fix above, since at the
+page's 760px max-width a detailed app screenshot is still shown well
+under its real size.
+
+### Decisions and why
+
+- **Native `<dialog>` + `showModal()`**, the same choice as the admin
+  delete confirm (`DeleteProjectButton.tsx`) — free focus trapping,
+  Esc-to-close, and the existing `dialog::backdrop` scrim, with no
+  hand-rolled modal code.
+- **Provider/trigger split** (`src/components/ScreenshotViewer.tsx`):
+  `ScreenshotViewerProvider` is the one Client Component (holds the
+  open index and the `<dialog>`); `ScreenshotTrigger` wraps each
+  existing, server-rendered `<Image>` in a button via context. This
+  keeps the case study page and `CaseStudyBody` as Server Components —
+  only the click/keyboard handling needed the browser, per CLAUDE.md's
+  "Server Components by default."
+- Unlike `DeleteProjectButton.tsx`, **no portal or mounted check**: the
+  viewer isn't nested inside a `<form>`, and `showModal()` already
+  renders in the browser's top layer regardless of where the dialog
+  sits in the React tree, so there's no SSR/hydration concern to guard
+  against.
+- **One combined image set**, cover first then the gallery, so Next
+  from the cover goes into the gallery and wraps back around — one
+  viewer, not two.
+- **The large image renders only while the dialog is open** (`current
+  &&` inside the dialog), so clicking a thumbnail is what triggers the
+  bigger download; the page itself never loads two sizes of the same
+  file up front.
+- **`object-contain`, capped at `100dvh − 170px`**: the viewer's job is
+  to show the whole screenshot, sharp, never cropped — unlike the
+  thumbnails (which stay natural-aspect from the fix above, since they
+  also don't crop, just smaller). The height cap is a budget for the
+  counter/close row, gap and optional caption, sized so the dialog
+  never needs its own scrollbar at common viewport heights.
+- **Scroll lock via CSS, not JS**: added
+  `html:has(dialog[open]) { overflow: hidden; }` to `globals.css`'s
+  `@layer base`, instead of a `useEffect` toggling a body class. One
+  rule covers every `<dialog>` on the site (this viewer and the admin
+  delete confirm), and it can't drift out of sync with the dialog's
+  own open state the way a manually-toggled class could.
+- No swipe gesture on phone — the Previous/Next buttons already cover
+  it at the same 44px size as everywhere else on the site, and native
+  pinch-zoom still works inside the dialog on top of that.
+- Nothing in the mockup canvas draws this (its screenshots are
+  placeholder boxes), so it's built entirely from patterns the site
+  already has (the delete dialog's card, the header's icon buttons),
+  documented in `docs/mockup-reference.md`'s case study section rather
+  than presented as matching an artboard.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`, on `urs-payroll` (cover +
+  1 gallery image) at 1440px and 390px, light and dark:
+  - Clicking the cover opens the dialog at "1 / 2"; Next goes to the
+    gallery image ("2 / 2"); Next again wraps to "1 / 2". The → key
+    does the same from the keyboard.
+  - Esc closes it and returns focus to the button that opened it
+    (native `<dialog>` behavior — nothing extra needed for this).
+  - Dispatching a click on the dialog element itself (the backdrop/
+    padding area, not the inner content) closes it, confirming the
+    backdrop-click handler.
+  - `html`'s computed `overflow` is `hidden` while the dialog is open
+    and back to `visible` once closed.
+  - All three controls (Close, Previous, Next) measured 44×44px.
+  - On `wooden-bizarre` (no cover image, no gallery): no triggers
+    render, nothing errors.
+  - No new console errors — only the pre-existing NAT64/SSRF image-
+    optimizer 400s (unrelated, see the fix above) and a one-time dev
+    diagnostic already covered in Open items elsewhere.
+- Local dev still can't fetch the real image bytes (NAT64/SSRF), so
+  the enlarged image itself shows as broken locally; the markup
+  (correct `sizes`, `object-contain`, lazy mount) was verified
+  structurally, same limitation as the blur fix above.
+
+### Open
+
+- Same carried-over items as the fix above: the NAT64/SSRF local dev
+  limitation, and the two leftover test images in the Supabase bucket.

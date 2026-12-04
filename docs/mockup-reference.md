@@ -277,6 +277,22 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   image), full and sharp, radius unchanged. The home page's project
   cards (`ProjectCard.tsx`) keep the 16:9 crop, since those sit in a
   grid where rows need to line up.
+- **Click-to-enlarge screenshot viewer (2026-12-04, new — not in the
+  mockup at all):** the cover image and every gallery screenshot are
+  now a `<button>` that opens a larger view. No artboard draws this;
+  it's built from two patterns the mockup/admin already established —
+  the admin delete dialog's native `<dialog>` card
+  (`DeleteProjectButton.tsx`: `border-border bg-bg rounded-2xl border`)
+  and the header's 44×44 `border-border bg-surface rounded-[10px]`
+  icon buttons (`Header.tsx`'s theme toggle). The dialog card sizes up
+  to `min(1200px, 100vw − 32px)`; the image inside is `object-contain`
+  (never cropped), capped at `100dvh − 170px` tall so the counter/close
+  row and caption always fit without scrolling. Previous/Next (44×44,
+  same icon-button style) and the ← / → keys step through the combined
+  set (cover first, then the gallery), wrapping at both ends; hidden
+  when there's only one image. Close via the × button, Esc, or a
+  backdrop click — all native `<dialog>` behavior, same as the delete
+  confirm. Implementation: `src/components/ScreenshotViewer.tsx`.
 
 ## Admin (spec 11 — restyled from the canvas's "Admin (Phase 2)" page)
 

@@ -4,10 +4,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import CaseStudyBody from "@/components/CaseStudyBody";
 import {
+  ScreenshotTrigger,
+  ScreenshotViewerProvider,
+} from "@/components/ScreenshotViewer";
+import {
   getProjectBySlug,
   getProjects,
   getPublishedSlugs,
 } from "@/lib/projects";
+import type { ProjectImage } from "@/types/project";
 
 const MONTHS = [
   "January",
@@ -82,6 +87,23 @@ export default async function CaseStudyPage({
   // when" checklist.
   const nextProject = projects[(index + 1) % projects.length];
 
+  // One combined set for the click-to-enlarge viewer: the cover first
+  // (if set), then the gallery — so stepping past the last gallery
+  // image wraps back to the cover, not just within the gallery.
+  const viewerImages: ProjectImage[] = [
+    ...(project.coverImage
+      ? [
+          {
+            src: project.coverImage,
+            alt: `${project.title} screenshot`,
+            caption: "",
+          },
+        ]
+      : []),
+    ...project.images,
+  ];
+  const galleryOffset = project.coverImage ? 1 : 0;
+
   return (
     <article className="mx-auto flex max-w-[800px] flex-col gap-8 px-5 pt-8 pb-16">
       <div className="flex flex-col gap-4">
@@ -148,65 +170,74 @@ export default async function CaseStudyPage({
         </a>
       )}
 
-      <div className="bg-chip overflow-hidden rounded-[14px]">
-        {project.coverImage ? (
-          // Natural aspect ratio, not `fill`+`object-cover`: real
-          // screenshots are whatever shape the app's UI is (this one is
-          // ~2.1:1), not 16:9. Forcing 16:9 cropped the edges and, since
-          // `sizes` requests a box narrower than the upscaled crop,
-          // stretched a smaller file to fill it — blurry text. width/
-          // height here are just a placeholder ratio so the browser
-          // reserves space before the real image loads (we don't store
-          // actual dimensions); `h-auto` lets it settle to its own shape
-          // once it does.
-          <Image
-            src={project.coverImage}
-            alt={`${project.title} screenshot`}
-            width={1600}
-            height={900}
-            quality={90}
-            sizes="(min-width: 840px) 760px, 100vw"
-            className="h-auto w-full"
-          />
-        ) : (
-          // Same placeholder-until-set choice as the project card
-          // (04-projects-section.md) — no cover screenshots exist yet,
-          // so there's no real shape to show; keep the mockup's 16:9 box.
-          <div aria-hidden="true" className="aspect-video size-full" />
+      <ScreenshotViewerProvider images={viewerImages}>
+        <div className="bg-chip overflow-hidden rounded-[14px]">
+          {project.coverImage ? (
+            // Natural aspect ratio, not `fill`+`object-cover`: real
+            // screenshots are whatever shape the app's UI is (this one is
+            // ~2.1:1), not 16:9. Forcing 16:9 cropped the edges and, since
+            // `sizes` requests a box narrower than the upscaled crop,
+            // stretched a smaller file to fill it — blurry text. width/
+            // height here are just a placeholder ratio so the browser
+            // reserves space before the real image loads (we don't store
+            // actual dimensions); `h-auto` lets it settle to its own shape
+            // once it does.
+            <ScreenshotTrigger index={0} label={`${project.title} screenshot`}>
+              <Image
+                src={project.coverImage}
+                alt={`${project.title} screenshot`}
+                width={1600}
+                height={900}
+                quality={90}
+                sizes="(min-width: 840px) 760px, 100vw"
+                className="h-auto w-full"
+              />
+            </ScreenshotTrigger>
+          ) : (
+            // Same placeholder-until-set choice as the project card
+            // (04-projects-section.md) — no cover screenshots exist yet,
+            // so there's no real shape to show; keep the mockup's 16:9 box.
+            <div aria-hidden="true" className="aspect-video size-full" />
+          )}
+        </div>
+
+        <CaseStudyBody body={project.body} />
+
+        {/* Hidden rather than an empty heading — neither project has
+            screenshots yet (see docs/build-notes.md Open items). */}
+        {project.images.length > 0 && (
+          <section className="flex flex-col gap-4">
+            <h2 className="text-2xl md:text-[28px]">Screenshots</h2>
+            <div className="grid items-start gap-[18px] md:grid-cols-2">
+              {project.images.map((image, i) => (
+                <figure key={image.src} className="flex flex-col gap-2">
+                  <div className="bg-chip overflow-hidden rounded-xl">
+                    {/* Same natural-aspect reasoning as the cover image
+                        above — these are screenshots too, not 4:3 photos. */}
+                    <ScreenshotTrigger
+                      index={galleryOffset + i}
+                      label={image.alt}
+                    >
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        width={1600}
+                        height={1200}
+                        quality={90}
+                        sizes="(min-width: 768px) 380px, 100vw"
+                        className="h-auto w-full"
+                      />
+                    </ScreenshotTrigger>
+                  </div>
+                  <figcaption className="text-muted text-sm">
+                    {image.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
         )}
-      </div>
-
-      <CaseStudyBody body={project.body} />
-
-      {/* Hidden rather than an empty heading — neither project has
-          screenshots yet (see docs/build-notes.md Open items). */}
-      {project.images.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-2xl md:text-[28px]">Screenshots</h2>
-          <div className="grid items-start gap-[18px] md:grid-cols-2">
-            {project.images.map((image) => (
-              <figure key={image.src} className="flex flex-col gap-2">
-                <div className="bg-chip overflow-hidden rounded-xl">
-                  {/* Same natural-aspect reasoning as the cover image
-                      above — these are screenshots too, not 4:3 photos. */}
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={1600}
-                    height={1200}
-                    quality={90}
-                    sizes="(min-width: 768px) 380px, 100vw"
-                    className="h-auto w-full"
-                  />
-                </div>
-                <figcaption className="text-muted text-sm">
-                  {image.caption}
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      </ScreenshotViewerProvider>
 
       <Link
         href={`/projects/${nextProject.slug}`}
