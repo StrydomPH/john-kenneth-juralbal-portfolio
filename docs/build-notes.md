@@ -1399,15 +1399,19 @@ user from the live site.
   limitation noted in the Open items below) happens identically on the
   unmodified code, so it isn't something this change caused.
 - Local dev can't fetch the actual image bytes through the optimizer,
-  so the fix's visible effect (sharp, uncropped) still needs a check
-  on the live site once deployed — asked the user whether to push now
-  for that.
+  so the fix's visible effect was confirmed on the live site after
+  deploying (commit `ae46272`, pushed 2026-12-04): the `/_next/image`
+  request that returned 400 locally returns 200 in production, and
+  Playwright against the live `urs-payroll` page confirms the cover
+  renders full-width and sharp, with "University of Rizal System"
+  (previously cropped) fully visible in the frame.
 
 ### Open
 
-- Carried over, unrelated to this fix: the NAT64/SSRF local dev
-  limitation, and the two leftover test images in the Supabase
-  `project-images` bucket.
+- Carried over, unrelated to this fix: the two leftover test images in
+  the Supabase `project-images` bucket. (The NAT64/SSRF local dev
+  limitation itself stays open — it only ever blocked local checks,
+  not production — but the live check above is what this fix needed.)
 
 ## 13 · Screenshot viewer
 
@@ -1488,12 +1492,15 @@ under its real size.
   - No new console errors — only the pre-existing NAT64/SSRF image-
     optimizer 400s (unrelated, see the fix above) and a one-time dev
     diagnostic already covered in Open items elsewhere.
-- Local dev still can't fetch the real image bytes (NAT64/SSRF), so
-  the enlarged image itself shows as broken locally; the markup
-  (correct `sizes`, `object-contain`, lazy mount) was verified
-  structurally, same limitation as the blur fix above.
+- Local dev couldn't fetch the real image bytes (NAT64/SSRF), so the
+  enlarged image showed as broken locally; the markup (correct
+  `sizes`, `object-contain`, lazy mount) was verified structurally
+  there, then confirmed in full on the live site after deploying
+  (commit `ae46272`, pushed 2026-12-04): opened the viewer from the
+  live `urs-payroll` cover ("1 / 2"), the screenshot renders large and
+  sharp; Next advances to the gallery image ("2 / 2"), also sharp.
 
 ### Open
 
-- Same carried-over items as the fix above: the NAT64/SSRF local dev
-  limitation, and the two leftover test images in the Supabase bucket.
+- Same carried-over item as the fix above: the two leftover test
+  images in the Supabase bucket.
