@@ -69,21 +69,25 @@ that as the mockup's own inconsistency rather than a rule to copy.
 
 **Phone:** `padding: 28px 20px 24px`, `gap: 20px` down the whole section.
 - Row: 96px photo circle (ring bg, 86px image inset, 2px border in `bg`
-  color) + pill/location stack, `gap: 16px`.
+  color) + pill/location stack, `gap: 16px`. **Pill/location block is
+  vertically centered against the photo** (`self-center`, per the
+  user's own request, docs/build-notes.md "19") — the mockup's own
+  markup doesn't specify this either way; top-aligned (the default)
+  visibly sat higher than the photo's middle once the two were
+  side-by-side at the photo's full 96px height.
 - Pill: `padding: 5px 10px`, `radius: 999px` (fully round), `bg: pill`,
   `color: pillText`, 13px/weight 600, with a 7px dot.
 - Location: 14px, `muted`.
-- `<h1>`: Space Grotesk 700, **34px fixed → `clamp(20px, 8.7vw - 5.7px,
-  34px)` on phones only**, `line-height: 1.08 → 1.15`, `letter-spacing:
-  -0.02em`. **Overridden per the user's own request (docs/build-notes.md
-  "17" and "18"):** the full name doesn't fit on one line at 34px even
-  across the section's full width, and no single fixed px size holds up
-  across every phone width (320–430px+) — so the phone size is fluid
-  instead, and the name became its own full-width row (below the
-  photo+pill row, above the line) instead of being paired with the line
-  in one block. Desktop keeps the mockup's fixed 60px untouched.
-  Don't "fix" the phone size back to 34px — it was measured, not
-  eyeballed (34px needs ~390px of its own just for the text).
+- `<h1>`: Space Grotesk 700, **34px**, `line-height: 1.08`,
+  `letter-spacing: -0.02em` — matches the mockup exactly again. (Briefly
+  overridden to a smaller fixed size, then a fluid `clamp()`, chasing a
+  "must be one line" requirement — docs/build-notes.md "17" and "18".
+  The user decided 2 lines is fine after all, so "19" reverted this to
+  the mockup's original value; the name became its own full-width row
+  below the photo+pill row instead of pairing with the line in one
+  block, which is the one structural difference from the original
+  layout that's staying.) Desktop keeps the mockup's fixed 60px,
+  untouched throughout all of this.
 - Line under h1: 17px, `line-height: 1.55`, `muted`.
 - Buttons: 2-column grid, `gap: 10px`, `padding: 14px 8px`, `radius:
   10px`. "View projects" = accent fill; "Resume" = 1.5px border outline.

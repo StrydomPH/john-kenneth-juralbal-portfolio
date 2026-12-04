@@ -1819,6 +1819,12 @@ None.
 
 ## 18 · Phone hero name, single line at every width
 
+**Superseded by "19" below:** the user decided 2 lines is fine after
+all, and asked for the name back at its original 34px — "19" reverted
+this entry's `clamp()` entirely. Left as-is below for the measurement
+method and the scrollbar-width finding, both still accurate and
+reusable if a future request needs single-line text again.
+
 **Follow-up to "17":** the fixed 30px chosen there was tuned for exactly
 the 390px baseline and still wrapped to 2 lines on the user's own
 (narrower) test viewport. Replaced the fixed size with a fluid one.
@@ -1880,6 +1886,63 @@ order, same desktop (`md:text-[60px]`, untouched).
     (not too small at 320px, not oversized at 390px).
   - 1440px: pixel-identical to "17"/"16"/original — desktop was never
     touched by any of the three hero entries.
+
+### Open
+
+None.
+
+## 19 · Phone hero name back to full size; pill vertically centered
+
+User feedback on "18": keep the name at its original 34px — 2 lines is
+fine — and vertically center the pill/location block against the photo
+(it sat noticeably higher than the photo's middle).
+
+### What was built
+
+`src/components/Hero.tsx`:
+- `<h1>` phone size reverted from "18"'s `clamp(20px, 8.7vw - 5.7px,
+  34px)` back to the mockup's fixed `text-[34px] leading-[1.08]`. Still
+  its own full-width row below the photo+pill row (the one structural
+  change from "16"–"18" that's staying — see "17"'s reasoning for why
+  the name doesn't fit beside a 96px photo at 34px no matter what).
+- Pill + location block: added `self-center` (phone) /
+  `md:self-auto` (desktop) to vertically center it against the photo
+  it shares row 1 with, instead of the default top alignment.
+
+### Decisions and why
+
+- **No clamp, no fluid sizing — just the plain mockup value.** "16"
+  through "18" were all chasing "the name must fit on one line," each
+  attempt getting technically better at that one goal (fixed size →
+  measured fixed size → fluid size) but moving further from the
+  mockup's actual 34px with every step. The user's answer settled it:
+  2 lines was never the problem to solve. Reverting removes all of
+  that complexity — one plain token, matching desktop's reasoning
+  exactly (fixed `60px`, always has been).
+- **`self-center`, not a manual margin or padding nudge.** The pill
+  block and the photo are both grid children of the same row
+  (`row-start-1`); `self-center` is the grid alignment property made
+  exactly for "center this item within its row's height" and adapts
+  automatically if the photo's size or the pill's content ever changes
+  — a fixed top-margin guess would only have been correct for today's
+  exact text.
+- **`md:self-auto` resets it on desktop**, not left to inherit
+  `self-center` silently. On desktop the pill is the only thing in its
+  row (the name/line/actions all moved to col 1's rows 2–4), so
+  `self-center` there would have no visible effect regardless — but
+  resetting it keeps the intent explicit rather than relying on that
+  coincidence holding forever.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright at 390px: measured both boxes'
+  `getBoundingClientRect()` — photo center `141.0px`, pill block center
+  `141.0px` from the viewport top, an exact match. Name renders at 34px
+  and wraps to 2 lines as expected, no overflow.
+- 1440px: pixel-identical to every prior hero entry — desktop still
+  untouched throughout "16"–"19".
 
 ### Open
 

@@ -37,10 +37,16 @@ export default function Hero() {
             mockup's pairing — the full name doesn't fit on one line in
             the ~220px column next to a 96px photo at any readable size,
             so the name gets its own full-width row below instead).
-            Location only exists in the mockup's phone artboard — the
-            desktop one drops it, so it's md:hidden here rather than
-            invented. */}
-        <div className="col-start-2 row-start-1 flex flex-col items-start gap-2 md:col-start-1 md:flex-col md:items-start md:gap-2">
+            `self-center` vertically centers this block against the
+            96px photo it shares row 1 with (it was top-aligned before,
+            sitting noticeably higher than the photo's middle); `md:
+            self-auto` resets that on desktop, where the pill is the
+            only thing in its row anyway so centering would do nothing
+            visible, but it keeps the intent explicit rather than
+            relying on that coincidence. Location only exists in the
+            mockup's phone artboard — the desktop one drops it, so it's
+            md:hidden here rather than invented. */}
+        <div className="col-start-2 row-start-1 flex flex-col items-start gap-2 self-center md:col-start-1 md:flex-col md:items-start md:gap-2 md:self-auto">
           <p className="bg-chip text-pill-text flex items-center gap-1.5 rounded-full px-2.5 py-[5px] text-[13px] font-semibold md:px-3 md:py-1.5 md:text-sm">
             <span
               aria-hidden="true"
@@ -58,32 +64,15 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Name: its own full-width row on phones, sized with a fluid
-            `clamp()` instead of one fixed px value — a single pinned
-            size (34px, then 30px) kept being right for the one width it
-            was tested at and wrapping to 2 lines on anything narrower,
-            since phones in real use span a wide range (320–430px+), not
-            just the project's 390px baseline. `8.7vw - 5.7px` is fit to
-            this exact string at this font/tracking (measured via
-            Playwright: 389.78px natural width at 34px, against
-            `100vw - 40px` of nominal content width inside `Container`'s
-            `px-5`), with extra margin built into the slope on top of
-            that — a plain `100vw - 40px` undershot the *actual*
-            available width by ~15px in testing (a classic Windows
-            Chrome reserves that much for its own scrollbar, which
-            `100vw` doesn't subtract; a touch-scrolled phone has no such
-            reservation), so the formula is tuned to still fit one line
-            even with that 15px eaten, which real phones won't do.
-            Confirmed one line, no overflow, from 320px up to where it
-            hits `clamp`'s 34px ceiling (~460px) — matching the mockup's
-            original phone size for the larger phones in that range;
-            `md:` still overrides to the fixed 60px regardless. Below
-            `clamp`'s 20px floor (very old/zoomed phones) it falls back
-            to wrapping rather than clipping. col-[1/3] (not col-span-2 +
-            col-start-1) for the same reason as the photo's row
-            placement above — col-span and col-start both touch
-            grid-column and would fight each other. */}
-        <h1 className="[grid-column:1/3] row-start-2 text-[clamp(20px,8.7vw_-_5.7px,34px)] leading-[1.15] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:text-[60px] md:leading-[1.04]">
+        {/* Name: its own full-width row on phones, back to the mockup's
+            fixed 34px — the fluid `clamp()` tried previously solved
+            "always one line" but the user decided 2 lines is fine; a
+            name that's always the mockup's real size was worth more
+            than guaranteeing one line at every possible width.
+            col-[1/3] (not col-span-2 + col-start-1) for the same reason
+            as the photo's row placement above — col-span and col-start
+            both touch grid-column and would fight each other. */}
+        <h1 className="[grid-column:1/3] row-start-2 text-[34px] leading-[1.08] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:text-[60px] md:leading-[1.04]">
           John Kenneth L. Juralbal
         </h1>
 
