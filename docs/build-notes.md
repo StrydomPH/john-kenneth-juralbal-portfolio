@@ -1671,3 +1671,65 @@ The header's nav links (`About`, `Projects`, `Skills`, `Contact` — all
 ### Open
 
 None.
+
+## 16 · Phone hero reorder
+
+### What was built
+
+User feedback on the live phone layout: the hero felt out of order —
+photo paired with the status pill, name and line below that. Reordered
+`src/components/Hero.tsx` so the photo pairs with the `<h1>` instead,
+with the pill/location row moving below both. Desktop (`md:`) is
+unchanged.
+
+New phone order: photo + name side by side → pill + location → line →
+buttons.
+
+### Decisions and why
+
+- **Same single-grid approach as before** (one copy of each element in
+  the DOM; `md:` classes only move grid placement) — no new markup
+  duplication, no JS.
+- **The name/line wrapper was split into two separate grid items.**
+  They used to share one flex column so the h1 and line could sit
+  closer together (12px) than the grid's own row gap (20px). Now that
+  the pill row sits between them, that pairing no longer applies, so
+  both just use the grid's `gap-y-5` (20px) like every other row —
+  simpler, and the user's requested order didn't ask for a particular
+  gap between name and line.
+- **DOM order changed to put the `<h1>` before the pill**, not just the
+  pill before the name like before. That's a small accessibility
+  improvement on top of the requested reorder: a screen reader now
+  meets the page's one `<h1>` first, before the status pill, on both
+  phone and desktop. The trade-off: on desktop the pill still sits
+  visually *above* the name (unchanged from before), so sighted-and-SR
+  users there get DOM order slightly out of step with visual order for
+  these two non-interactive items. Accepted deliberately — neither is
+  interactive (no tab-order impact), and matching the phone fix without
+  touching desktop's proven layout mattered more than a purely
+  cosmetic DOM reorder on a screen that already worked.
+- **Photo's `row-[1/4]` → `row-[1/5]`.** Splitting the name/line wrapper
+  added a fourth row to the desktop column (pill, name, line, actions),
+  so the photo needs to span one row further to stay centered beside
+  all of them.
+- **`docs/mockup-reference.md`** got a one-line note on the Hero phone
+  entry pointing back here, so a later pass doesn't "fix" the layout
+  back to the mockup's original photo+pill pairing.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`:
+  - 390px and 360px, light and dark: photo sits beside the name
+    (vertically centered on it), pill/location row directly below,
+    then the line, then the buttons — matches the requested order, no
+    overflow or clipping either width. At 360px the name wraps to three
+    lines instead of two; still fits cleanly, no fix needed.
+  - 1440px: pixel-identical to before the change — pill above the name,
+    line, buttons on the left; photo centered on the right across all
+    four rows.
+
+### Open
+
+None.

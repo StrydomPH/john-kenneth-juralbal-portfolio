@@ -11,12 +11,13 @@ export default function Hero() {
   return (
     <Container>
       <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-5 pt-7 pb-6 md:grid-cols-[minmax(0,1fr)_280px] md:gap-x-16 md:pt-[88px] md:pb-16">
-        {/* Photo: col 1/row 1 on phones; moves to col 2 and spans all
-            three content rows on md:, centered beside the text block.
-            `row-[1/4]` (not row-start + row-span) because Tailwind's
-            row-span-* utility sets the whole grid-row shorthand and
-            would silently cancel row-start-1 depending on class order. */}
-        <div className="bg-ring col-start-1 row-start-1 flex size-24 items-center justify-center rounded-full md:col-start-2 md:row-[1/4] md:size-[280px] md:self-center">
+        {/* Photo: col 1/row 1 on phones, beside the name; moves to col 2
+            and spans all four content rows on md:, centered beside the
+            text block. `row-[1/5]` (not row-start + row-span) because
+            Tailwind's row-span-* utility sets the whole grid-row
+            shorthand and would silently cancel row-start-1 depending on
+            class order. */}
+        <div className="bg-ring col-start-1 row-start-1 flex size-24 items-center justify-center rounded-full md:col-start-2 md:row-[1/5] md:size-[280px] md:self-center">
           <Image
             src="/profile.png"
             alt="Portrait of John Kenneth Juralbal"
@@ -32,10 +33,20 @@ export default function Hero() {
           />
         </div>
 
-        {/* Pill + location. Location only exists in the mockup's phone
-            artboard — the desktop one drops it, so it's md:hidden here
-            rather than invented. */}
-        <div className="col-start-2 row-start-1 flex flex-col items-start gap-2 md:col-start-1 md:row-start-1">
+        {/* Name: beside the photo on phones (user's requested reorder —
+            the mockup paired it with the pill/location instead), row 1
+            next to the photo and vertically centered on it; moves below
+            the pill on md:, where the mockup's order is unchanged. DOM
+            order (ahead of the pill) also means a screen reader meets
+            the page's heading before the status pill, not after. */}
+        <h1 className="col-start-2 row-start-1 self-center text-[34px] leading-[1.08] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:self-auto md:text-[60px] md:leading-[1.04]">
+          John Kenneth L. Juralbal
+        </h1>
+
+        {/* Pill + location: below the photo+name row on phones. Location
+            only exists in the mockup's phone artboard — the desktop one
+            drops it, so it's md:hidden here rather than invented. */}
+        <div className="[grid-column:1/3] row-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 md:[grid-column:1/2] md:row-start-1 md:flex-col md:items-start md:gap-2">
           <p className="bg-chip text-pill-text flex items-center gap-1.5 rounded-full px-2.5 py-[5px] text-[13px] font-semibold md:px-3 md:py-1.5 md:text-sm">
             <span
               aria-hidden="true"
@@ -53,23 +64,19 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Name + line. col-[1/3] (not col-span-2 + col-start-1) for the
-            same reason as the photo's row placement above — col-span and
-            col-start both touch grid-column and would fight each other. */}
-        <div className="[grid-column:1/3] row-start-2 flex flex-col gap-3 md:[grid-column:1/2] md:gap-5">
-          <h1 className="text-[34px] leading-[1.08] font-bold tracking-[-0.02em] md:text-[60px] md:leading-[1.04]">
-            John Kenneth L. Juralbal
-          </h1>
-          <p className="text-muted max-w-[560px] text-[17px] leading-[1.55] md:text-xl">
-            Computer Engineering student building web apps with React, Node.js
-            and PostgreSQL.
-          </p>
-        </div>
+        {/* Line under the name. col-[1/3] (not col-span-2 + col-start-1)
+            for the same reason as the photo's row placement above —
+            col-span and col-start both touch grid-column and would
+            fight each other. */}
+        <p className="text-muted [grid-column:1/3] row-start-3 max-w-[560px] text-[17px] leading-[1.55] md:[grid-column:1/2] md:row-start-3 md:text-xl">
+          Computer Engineering student building web apps with React, Node.js and
+          PostgreSQL.
+        </p>
 
         {/* Actions: 2-col button grid + social row on phones, one
             flex-wrap row on md: (col-span back to 1, all four items in
             DOM order so no link is written twice). */}
-        <div className="[grid-column:1/3] row-start-3 grid grid-cols-2 gap-x-[10px] gap-y-5 md:[grid-column:1/2] md:flex md:flex-wrap md:gap-[10px]">
+        <div className="[grid-column:1/3] row-start-4 grid grid-cols-2 gap-x-[10px] gap-y-5 md:[grid-column:1/2] md:row-start-4 md:flex md:flex-wrap md:gap-[10px]">
           <Link
             href="#projects"
             className="bg-accent text-on-accent flex min-h-11 items-center justify-center rounded-[10px] px-2 text-center font-semibold md:px-[26px]"

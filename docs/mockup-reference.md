@@ -69,7 +69,10 @@ that as the mockup's own inconsistency rather than a rule to copy.
 
 **Phone:** `padding: 28px 20px 24px`, `gap: 20px` down the whole section.
 - Row: 96px photo circle (ring bg, 86px image inset, 2px border in `bg`
-  color) + pill/location stack, `gap: 16px`.
+  color) + pill/location stack, `gap: 16px`. **Overridden per the user's
+  own request (docs/build-notes.md "16"):** the photo instead pairs with
+  the `<h1>`, and the pill/location row moves below both — don't "fix"
+  this back to match the mockup.
 - Pill: `padding: 5px 10px`, `radius: 999px` (fully round), `bg: pill`,
   `color: pillText`, 13px/weight 600, with a 7px dot.
 - Location: 14px, `muted`.
