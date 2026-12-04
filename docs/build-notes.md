@@ -1343,3 +1343,68 @@ project (Playwright, 390px and 1440px, both themes):
 - No new open items from this pass — the sticky phone Save/Cancel bar,
   the switch control, and the dialog-based delete confirm were all
   exercised live above.
+
+## 12 · Fix: blurry case study screenshots
+
+### What was built
+
+The `urs-payroll` case study's cover screenshot (a real ~2.1:1 app UI
+image, uploaded via the spec-11 admin) looked visibly blurry and had
+"University of Rizal System" cropped off both edges — reported by the
+user from the live site.
+
+### Decisions and why
+
+- **Root cause**: the case study page put every cover/screenshot image
+  in a fixed-ratio box (16:9 cover, 4:3 gallery) with `fill` +
+  `object-cover`, sized from the mockup's placeholder artboards. A real
+  screenshot is whatever shape its app's UI is, not 16:9/4:3, so
+  `object-cover` crops it to fit — and does so by scaling the image
+  *up* until it's wide enough to fill the box, then cropping the
+  excess height. The `sizes` hint, written for an un-cropped image,
+  asked the browser for a file only as wide as the box itself, so the
+  crop-then-fit math forced an upscale of a smaller source file: the
+  blur.
+- **Fix, from the user's choice ("Natural shape")**: both images now
+  render at their real aspect ratio (`width`/`height` as a layout
+  placeholder only, `h-auto w-full` to settle to the real shape once
+  loaded) instead of being forced into a fixed box. Nothing is cropped
+  and nothing is upscaled past its natural size for these display
+  widths. The empty-state placeholder (no cover image yet) keeps the
+  mockup's 16:9 box, since there's no real image to take its shape
+  from. The home page's `ProjectCard.tsx` grid keeps its 16:9 crop —
+  unchanged — since those sit in a grid where card rows need to line
+  up, which the single case-study image doesn't.
+- **`quality={90}`** on both (up from the default 75): screenshots are
+  mostly small UI text, which shows compression softening more
+  noticeably than a photo would at the default quality. Next 16
+  requires quality values to be explicitly allow-listed
+  (`images.qualities` in `next.config.ts`); added `[75, 90]` rather
+  than widening it further, since nothing else on the site needs a
+  non-default quality.
+- Documented as a deviation from the mockup, not a correction to it —
+  the canvas only ever drew placeholder boxes for these, never a real
+  screenshot, so there was nothing in it to get wrong. See
+  `docs/mockup-reference.md`'s "Case study page" section.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`: confirmed the `<img>` no
+  longer carries `object-cover`/a fixed-ratio wrapper, `sizes` is
+  unchanged, and its `srcset` now requests `q=90` at each width.
+  Confirmed via `git stash`/`git stash pop` that the optimizer's 400
+  (can't reach Supabase Storage from local dev — the same NAT64/SSRF
+  limitation noted in the Open items below) happens identically on the
+  unmodified code, so it isn't something this change caused.
+- Local dev can't fetch the actual image bytes through the optimizer,
+  so the fix's visible effect (sharp, uncropped) still needs a check
+  on the live site once deployed — asked the user whether to push now
+  for that.
+
+### Open
+
+- Carried over, unrelated to this fix: the NAT64/SSRF local dev
+  limitation, and the two leftover test images in the Supabase
+  `project-images` bucket.

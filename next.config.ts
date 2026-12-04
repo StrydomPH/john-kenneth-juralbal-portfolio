@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
           },
         ]
       : [],
+    // Next 16 requires an explicit allowlist (unrestricted quality could
+    // let someone request arbitrarily expensive re-encodes). 75 is the
+    // default for everything; 90 is for the case study's screenshots
+    // (small UI text looks noticeably softer at 75).
+    qualities: [75, 90],
   },
   turbopack: {
     rules: {

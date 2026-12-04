@@ -148,19 +148,31 @@ export default async function CaseStudyPage({
         </a>
       )}
 
-      <div className="bg-chip relative aspect-video overflow-hidden rounded-[14px]">
+      <div className="bg-chip overflow-hidden rounded-[14px]">
         {project.coverImage ? (
+          // Natural aspect ratio, not `fill`+`object-cover`: real
+          // screenshots are whatever shape the app's UI is (this one is
+          // ~2.1:1), not 16:9. Forcing 16:9 cropped the edges and, since
+          // `sizes` requests a box narrower than the upscaled crop,
+          // stretched a smaller file to fill it — blurry text. width/
+          // height here are just a placeholder ratio so the browser
+          // reserves space before the real image loads (we don't store
+          // actual dimensions); `h-auto` lets it settle to its own shape
+          // once it does.
           <Image
             src={project.coverImage}
             alt={`${project.title} screenshot`}
-            fill
+            width={1600}
+            height={900}
+            quality={90}
             sizes="(min-width: 840px) 760px, 100vw"
-            className="object-cover"
+            className="h-auto w-full"
           />
         ) : (
           // Same placeholder-until-set choice as the project card
-          // (04-projects-section.md) — no cover screenshots exist yet.
-          <div aria-hidden="true" className="size-full" />
+          // (04-projects-section.md) — no cover screenshots exist yet,
+          // so there's no real shape to show; keep the mockup's 16:9 box.
+          <div aria-hidden="true" className="aspect-video size-full" />
         )}
       </div>
 
@@ -171,16 +183,20 @@ export default async function CaseStudyPage({
       {project.images.length > 0 && (
         <section className="flex flex-col gap-4">
           <h2 className="text-2xl md:text-[28px]">Screenshots</h2>
-          <div className="grid gap-[18px] md:grid-cols-2">
+          <div className="grid items-start gap-[18px] md:grid-cols-2">
             {project.images.map((image) => (
               <figure key={image.src} className="flex flex-col gap-2">
-                <div className="bg-chip relative aspect-[4/3] overflow-hidden rounded-xl">
+                <div className="bg-chip overflow-hidden rounded-xl">
+                  {/* Same natural-aspect reasoning as the cover image
+                      above — these are screenshots too, not 4:3 photos. */}
                   <Image
                     src={image.src}
                     alt={image.alt}
-                    fill
+                    width={1600}
+                    height={1200}
+                    quality={90}
                     sizes="(min-width: 768px) 380px, 100vw"
-                    className="object-cover"
+                    className="h-auto w-full"
                   />
                 </div>
                 <figcaption className="text-muted text-sm">

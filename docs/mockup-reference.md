@@ -232,15 +232,20 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
 - "Watch the demo video" button: full width, `padding: 14px 24px`,
   accent bg (written-spec 10px radius; see the shape note for why the
   mockup itself draws this at 8px).
-- Cover image: `aspect-ratio: 16/9`, `radius: 14px`.
+- Cover image: mockup draws `aspect-ratio: 16/9`, `radius: 14px`. Built
+  at natural aspect ratio instead (deviation, see below); the 14px
+  radius and `chip` background (while loading, and for the no-image
+  placeholder) stay as drawn.
 - Section headings (`<h2>`): Space Grotesk, 24px.
 - Body paragraphs: 17px, `line-height: 1.7`, `muted`. List items (`What
   it does`) bold the lead phrase in `text` color, rest in `muted`.
 - **"A hard problem I solved" callout**: `padding: 22px`, `radius: 14px`,
   `bg: callout` (the extra token noted above), `border: 1px solid
   border`.
-- Screenshots: `auto-fit, minmax(280px, 1fr)` grid, `gap: 18px`;
-  each `aspect-ratio: 4/3`, `radius: 12px`, caption 14px `muted` below.
+- Screenshots: `auto-fit, minmax(280px, 1fr)` grid, `gap: 18px`; mockup
+  draws each at `aspect-ratio: 4/3`, `radius: 12px`. Built at natural
+  aspect ratio instead (deviation, see below), radius unchanged; caption
+  14px `muted` below.
 - **Next project card**: full block link, `padding: 20px`, `radius:
   14px`, `border: 1px solid border`, `bg: surface`. "Next project" label
   13px/weight 600/uppercase/`muted`; title Space Grotesk 20px/weight 600
@@ -259,6 +264,19 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   mockup's `auto-fit, minmax(140px, 1fr)` — same reasoning as the
   projects grid (05-case-study-pages.md states the column counts
   directly).
+- **Cover image and screenshots, natural aspect ratio (2026-12-04
+  fix):** the mockup's `AdminEditor` artboards use placeholder boxes
+  for these, drawn at fixed 16:9/4:3 ratios — there's no real
+  screenshot in the canvas to check against. Once a real one went live
+  (a ~2.1:1 app UI screenshot), the fixed-ratio `object-cover` crop cut
+  off both edges and, because the `sizes` hint requests a box narrower
+  than the cropped width, forced the browser to upscale a smaller file
+  into that box — visibly blurry. Built instead with the image at its
+  own natural shape (`width`/`height` only as a placeholder ratio to
+  reserve space before load, `h-auto w-full` to size to the real
+  image), full and sharp, radius unchanged. The home page's project
+  cards (`ProjectCard.tsx`) keep the 16:9 crop, since those sit in a
+  grid where rows need to line up.
 
 ## Admin (spec 11 — restyled from the canvas's "Admin (Phase 2)" page)
 
