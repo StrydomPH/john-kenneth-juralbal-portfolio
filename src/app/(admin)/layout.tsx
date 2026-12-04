@@ -43,6 +43,10 @@ export default function AdminLayout({
     <html
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable}`}
+      // No hash nav in admin, but globals.css's smooth-scroll rule is
+      // global — this keeps admin route changes instant and silences
+      // Next's "missing-data-scroll-behavior" dev warning here too.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <body className="bg-surface text-text min-h-screen font-sans antialiased">

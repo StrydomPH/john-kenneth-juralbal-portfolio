@@ -1606,3 +1606,68 @@ real content.
   to sign back in at `/admin/login` next time they visit.
 - Carried over, unrelated: the two leftover test images in the
   Supabase bucket.
+
+## 15 · Smooth scroll for nav links
+
+### What was built
+
+The header's nav links (`About`, `Projects`, `Skills`, `Contact` — all
+`/#section` anchors from `src/data/nav.ts`, shared by `Header.tsx` and
+`MobileMenu.tsx`) now glide to their section instead of jumping.
+
+- `globals.css`: `scroll-behavior: smooth` on `html`, inside
+  `@media (prefers-reduced-motion: no-preference)` so visitors who've
+  asked their OS for less motion still get an instant jump.
+- `(marketing)/layout.tsx` and `(admin)/layout.tsx`: added
+  `data-scroll-behavior="smooth"` to `<html>`.
+
+### Decisions and why
+
+- CSS only, no JS, no component changes — `Header.tsx` and
+  `MobileMenu.tsx`'s links were already plain `<Link href="/#section">`
+  anchors; the browser's native anchor scrolling does the rest once
+  `scroll-behavior` is smooth.
+- Next 16 stopped forcing `scroll-behavior: auto` during route
+  navigation by default (checked
+  `node_modules/next/dist/docs/app/guides/upgrading/version-16.md`).
+  Without `data-scroll-behavior="smooth"`, a real page change (e.g.
+  the browser back button off a case study page) would inherit the
+  smooth scroll too and animate the whole page into position — slow
+  and disorienting for something that should be instant. The
+  attribute tells Next's router the smooth scroll is intentional, so
+  it only disables its own override for `onlyHashChange` navigations
+  (confirmed in `disable-smooth-scroll.js`) — same-page hash clicks
+  stay smooth, real route changes stay instant. It also silences
+  Next's dev-only "missing-data-scroll-behavior" warning.
+- Added the attribute to the admin layout too, even though admin has
+  no hash nav — the CSS rule is global (one `globals.css`, both route
+  groups), so this keeps admin's own route changes instant rather than
+  leaving them to accidentally inherit smooth scroll.
+- Checked the one risk from the plan — the mobile menu panel closing
+  while the scroll animation runs, possibly shifting layout and
+  landing short. At 390px, tapping a link in the open menu closes the
+  panel and still lands exactly under the header (confirmed via
+  `getBoundingClientRect()`), so no extra JS fix was needed.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`:
+  - 1440px: sampled `window.scrollY` every frame after clicking
+    "Contact" — it climbed gradually (0 → 2112 over ~35 frames), not
+    in one jump, confirming the animation runs. Clicking "About"
+    landed its heading right under the sticky header
+    (`scroll-mt-20`'s ~15px gap, matching the existing sections).
+  - 390px: opened the mobile menu, tapped "Skills" — the panel closed
+    and the page still landed correctly under the header.
+  - From a case study page, the `Date.now()`/image-400 console entries
+    are the same pre-existing, unrelated issues already documented
+    above; no `missing-data-scroll-behavior` warning appeared on
+    either layout.
+  - Emulated `prefers-reduced-motion: reduce` — computed
+    `scroll-behavior` fell back to `auto` (instant).
+
+### Open
+
+None.

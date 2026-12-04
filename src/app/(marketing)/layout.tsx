@@ -49,6 +49,13 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable}`}
+      // The nav links are /#section anchors (globals.css turns on
+      // scroll-behavior: smooth). This tells Next's router the smooth
+      // scroll is intentional, so it only applies to same-page hash
+      // changes — a real route change (e.g. back from a case study)
+      // still jumps instantly instead of animating. Also silences
+      // Next's "missing-data-scroll-behavior" dev warning.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <body className="bg-bg text-text flex min-h-screen flex-col font-sans antialiased">

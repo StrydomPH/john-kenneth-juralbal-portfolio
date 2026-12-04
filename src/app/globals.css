@@ -163,4 +163,13 @@
   html:has(dialog[open]) {
     overflow: hidden;
   }
+
+  /* Nav links (Header.tsx, MobileMenu.tsx) are /#section anchors; glide
+     instead of jumping. Gated on prefers-reduced-motion so visitors
+     who've asked their OS for less motion still get the instant jump. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
 }
