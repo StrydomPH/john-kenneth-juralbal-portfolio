@@ -1,3 +1,4 @@
+import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signOut } from "./actions";
 
@@ -16,9 +17,7 @@ export default function AdminHeader({
     <header className="bg-bg border-border border-b">
       <div className="mx-auto flex min-h-[60px] max-w-[1200px] items-center justify-between gap-3 px-5 py-2.5">
         <div className="flex items-center gap-2.5">
-          <span className="bg-accent text-on-accent font-display flex size-8 items-center justify-center rounded-lg text-sm font-bold">
-            JK
-          </span>
+          <Logo />
           <span className="font-display text-base font-bold">Admin</span>
         </div>
         <div className="flex items-center gap-1">

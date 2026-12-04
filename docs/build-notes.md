@@ -1504,3 +1504,105 @@ under its real size.
 
 - Same carried-over item as the fix above: the two leftover test
   images in the Supabase bucket.
+
+## 14 · Real logo, new resume
+
+### What was built
+
+Replaced the plain `bg-accent`/"JK"-text placeholder badge (public
+header, admin header, admin login page) with the user's real logo — a
+rounded navy tile with vector "jk" letters and a cursor bar, generated
+with a light-mode and a dark-mode variant — and replaced the generic
+placeholder `icon.png`/`opengraph-image.png` with the matching
+branded versions, plus new `icon.svg`, `favicon.ico` and
+`apple-icon.png`. Also confirmed `public/resume.pdf`, which the user
+had already replaced on disk, needs no code change and serves the
+real content.
+
+### Decisions and why
+
+- **New `src/components/Logo.tsx`**, one shared Server Component
+  instead of repeating the swap in three files. Renders both the
+  light and dark SVG as plain `<img>` tags, always both in the DOM,
+  shown/hidden with `dark:hidden` / `hidden dark:block` — the same
+  technique `ThemeToggle.tsx` already uses for its moon/sun icons.
+  Picks the right logo on the very first paint with zero client JS and
+  no flash; no "mounted" check needed, since this is pure CSS, not
+  something that reads `document`.
+- **Plain `<img>`, not `next/image`**: Next's optimizer refuses to
+  transform SVGs unless `dangerouslyAllowSVG` is turned on, and there
+  is nothing to optimize on a vector file this small anyway. The
+  `@next/next/no-img-element` lint rule is disabled on each tag with a
+  comment explaining why, matching this codebase's convention of
+  explained disables rather than unexplained ones.
+- **`alt=""` on both images**: decorative in all three places — the
+  text beside it ("John Kenneth", "Admin", the "Admin sign in"
+  heading) already says what it is. This also quietly fixes a small
+  pre-existing wart in the public header: the old text badge made the
+  logo link's accessible name read "JKJohn Kenneth" (the span's own
+  letters plus the adjacent name); an empty alt makes it just "John
+  Kenneth".
+- **The logo's own colors stay out of `globals.css`'s token system.**
+  Its tile is a fixed brand navy in both variants (`#0b2a5b` light /
+  `#15305a` with a `#2b4a78` outline, dark) — unlike `accent`, which
+  deliberately changes value between themes for UI contrast, a
+  wordmark/logo conventionally doesn't recolor itself with the theme,
+  it swaps to a pre-drawn dark-mode-legible version instead. No new
+  token was added for this.
+- **File layout**: the user's generated bundle arrived at
+  `public/images/logo/` with an `app/` folder (meant for `src/app/`,
+  where Next's file-based icon/opengraph convention picks it up with
+  no code) and a `public/` folder (meant for `public/`, for the header
+  logo). Moved `app/`'s five files straight into `src/app/`. Flattened
+  `public/`'s two SVGs to `public/images/logo/logo.svg` and
+  `logo-dark-bg.svg` — not nested under another `public/`, matching
+  the existing `public/images/projects/` convention for where site
+  images already live. Deleted the bundle's own `README.md` once
+  applied, since left in place it would otherwise be served as a
+  public file at `/images/logo/README.md`.
+- **`opengraph-image.alt.txt` left unchanged** — it already describes
+  the person, not the old placeholder icon, so it still reads
+  correctly against the new image.
+- **`resume.pdf`**: every reference to it (`links.ts`, `Header.tsx`,
+  `MobileMenu.tsx`, `Contact.tsx`) uses the stable `/resume.pdf` path,
+  so swapping the file needed no code change. Read the new PDF to
+  confirm it's the real, complete resume (not a placeholder) — it is.
+  Noted, not acted on: the resume includes a phone number, which is
+  the user's own document and choice, but `CLAUDE.md`'s "no phone
+  number anywhere on the public site" rule was written with the
+  site's own pages in mind — worth the user double-checking that's
+  still what they want now that the file itself is reachable from the
+  site.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass. The build's route list now includes
+  `/apple-icon.png`, `/icon.png`, `/icon.svg` and `/opengraph-image.png`
+  as generated static routes.
+- Via Playwright against `npm run dev`, light and dark, at 1440px:
+  - Public header, admin header and the admin login page all show the
+    real logo tile, and the correct variant swaps immediately with the
+    theme toggle (no flash).
+  - The public header link's accessible name reads "John Kenneth"
+    (confirmed via an accessibility snapshot) — the old "JKJohn
+    Kenneth" duplication is gone.
+  - The page's `<link rel="icon">`/`apple-touch-icon"` tags resolve to
+    `favicon.ico`, `icon.png`, `icon.svg` and `apple-icon.png`.
+  - No new console errors — the two that appeared on `/admin` (an
+    image-optimizer 400 and the `Date.now()` prerendering diagnostic)
+    are both pre-existing and already documented elsewhere in this
+    file, unrelated to this change.
+  - `curl`'d `/resume.pdf` from the dev server: 200, and its MD5
+    matches the file on disk.
+- `git status` after the file moves showed exactly the intended set:
+  nothing stray left under the old `public/images/logo/app/` or
+  `/public/` paths (both removed).
+
+### Open
+
+- Verifying the admin login flow signed the real admin session out
+  (needed to screenshot the login page's logo) — the user will need
+  to sign back in at `/admin/login` next time they visit.
+- Carried over, unrelated: the two leftover test images in the
+  Supabase bucket.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import { signIn } from "./actions";
 
@@ -22,9 +23,7 @@ export default async function LoginPage({
 
       <div className="border-border bg-bg flex w-full max-w-[400px] flex-col gap-5 rounded-2xl border p-[22px] pt-7">
         <div className="flex flex-col items-start gap-3.5">
-          <span className="bg-accent text-on-accent font-display flex size-10 items-center justify-center rounded-[10px] text-base font-bold">
-            JK
-          </span>
+          <Logo size={40} />
           <div>
             <h1 className="font-display text-[26px] tracking-tight">
               Admin sign in

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Container from "@/components/Container";
+import Logo from "@/components/Logo";
 import ThemeToggle from "@/components/ThemeToggle";
 import MobileMenu from "@/components/MobileMenu";
 import { navLinks } from "@/data/nav";
@@ -16,13 +17,7 @@ export default function Header() {
             markup for "menu closed" vs "menu open" layouts. */}
         <div className="flex min-h-16 flex-wrap items-center justify-between py-[10px]">
           <Link href="/" className="flex min-h-11 items-center gap-2">
-            {/* rounded-[8px], not the usual button radius: matches the
-                reference mockup (Portfolio Mockups canvas), which draws
-                this badge at 8px while every real button on the page is
-                10px. */}
-            <span className="bg-accent text-on-accent flex size-8 items-center justify-center rounded-[8px] text-sm font-bold">
-              JK
-            </span>
+            <Logo />
             <span className="font-display text-text font-medium">
               John Kenneth
             </span>
