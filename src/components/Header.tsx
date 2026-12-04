@@ -19,7 +19,7 @@ export default function Header() {
           <Link href="/" className="flex min-h-11 items-center gap-2">
             <Logo />
             <span className="font-display text-text font-medium">
-              John Kenneth
+              John Kenneth Juralbal
             </span>
           </Link>
 
