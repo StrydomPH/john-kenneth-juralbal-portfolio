@@ -58,20 +58,32 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Name: its own full-width row on phones — 30px (down from the
-            mockup's 34px) is what actually fits "John Kenneth L.
-            Juralbal" on one line at a 390px viewport (the project's
-            mobile-first baseline, CLAUDE.md); 34px needs ~390px of its
-            own even across the *full* content width, let alone squeezed
-            beside the photo. No `whitespace-nowrap`: on a narrower phone
-            (tested at 360px) the name is a few px wider than the
-            column, and nowrap there clipped the last letter and forced
-            a horizontal scrollbar — letting it wrap back to 2 lines
-            below the 390px baseline is the safe fallback. col-[1/3]
-            (not col-span-2 + col-start-1) for the same reason as the
-            photo's row placement above — col-span and col-start both
-            touch grid-column and would fight each other. */}
-        <h1 className="[grid-column:1/3] row-start-2 text-[30px] leading-[1.15] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:text-[60px] md:leading-[1.04]">
+        {/* Name: its own full-width row on phones, sized with a fluid
+            `clamp()` instead of one fixed px value — a single pinned
+            size (34px, then 30px) kept being right for the one width it
+            was tested at and wrapping to 2 lines on anything narrower,
+            since phones in real use span a wide range (320–430px+), not
+            just the project's 390px baseline. `8.7vw - 5.7px` is fit to
+            this exact string at this font/tracking (measured via
+            Playwright: 389.78px natural width at 34px, against
+            `100vw - 40px` of nominal content width inside `Container`'s
+            `px-5`), with extra margin built into the slope on top of
+            that — a plain `100vw - 40px` undershot the *actual*
+            available width by ~15px in testing (a classic Windows
+            Chrome reserves that much for its own scrollbar, which
+            `100vw` doesn't subtract; a touch-scrolled phone has no such
+            reservation), so the formula is tuned to still fit one line
+            even with that 15px eaten, which real phones won't do.
+            Confirmed one line, no overflow, from 320px up to where it
+            hits `clamp`'s 34px ceiling (~460px) — matching the mockup's
+            original phone size for the larger phones in that range;
+            `md:` still overrides to the fixed 60px regardless. Below
+            `clamp`'s 20px floor (very old/zoomed phones) it falls back
+            to wrapping rather than clipping. col-[1/3] (not col-span-2 +
+            col-start-1) for the same reason as the photo's row
+            placement above — col-span and col-start both touch
+            grid-column and would fight each other. */}
+        <h1 className="[grid-column:1/3] row-start-2 text-[clamp(20px,8.7vw_-_5.7px,34px)] leading-[1.15] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:text-[60px] md:leading-[1.04]">
           John Kenneth L. Juralbal
         </h1>
 

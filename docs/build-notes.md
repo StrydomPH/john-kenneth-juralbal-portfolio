@@ -1743,6 +1743,11 @@ None.
 
 ## 17 · Phone hero name, single line
 
+**Superseded by "18" below:** the fixed 30px this section picked only
+held at the exact 390px width it was tested against and still wrapped
+on the user's own narrower viewport — 18 replaced it with a fluid
+`clamp()`. Left as-is below for the measurement method, which 18 reused.
+
 ### What was built
 
 Follow-up to "16": the user asked to keep the name on a single line on
@@ -1807,6 +1812,74 @@ full-width row.
     clipping, no horizontal scrollbar.
   - 1440px: pixel-identical to before this entry and before "16" —
     confirms desktop was never touched by either change.
+
+### Open
+
+None.
+
+## 18 · Phone hero name, single line at every width
+
+**Follow-up to "17":** the fixed 30px chosen there was tuned for exactly
+the 390px baseline and still wrapped to 2 lines on the user's own
+(narrower) test viewport. Replaced the fixed size with a fluid one.
+
+### What was built
+
+`src/components/Hero.tsx`: the `<h1>`'s phone font-size changed from a
+fixed `text-[30px]` to `text-[clamp(20px,8.7vw_-_5.7px,34px)]`. No
+layout/structural change from "17" — same full-width row, same DOM
+order, same desktop (`md:text-[60px]`, untouched).
+
+### Decisions and why
+
+- **Any single fixed px size is wrong for most phone widths.** "17"
+  measured and picked 30px, which was correct *only* at 390px — the
+  string "John Kenneth L. Juralbal" needs a different font-size at
+  every width to stay on one line, since the available column width
+  scales with the viewport but a fixed `text-[Npx]` doesn't. A fluid
+  `clamp()` tied to `vw` is the actual fix, not another guess at a
+  bigger fixed number.
+- **The `8.7vw - 5.7px` slope came from a measurement, then a safety
+  margin found by testing, not a single guess.** Measured the name's
+  true one-line width at a known font-size via Playwright (cloning the
+  real `<h1>` with `white-space: nowrap` and reading
+  `getBoundingClientRect().width` — same technique as "17", repeated
+  across widths), and compared it to the actual available column width
+  (`h1.clientWidth`) at 320/360/375/390/414/430px. The first formula
+  derived purely from `100vw - 40px` (the nominal content width inside
+  `Container`'s `px-5`) was consistently ~15px too generous and
+  wrapped at every width tested, not just the user's — because `vw` in
+  Chrome includes the width a classic (non-overlay) scrollbar reserves
+  on a page tall enough to scroll vertically, which this one always is,
+  while the actual content box is narrower by that scrollbar's width.
+  Added that margin into the slope instead of trying to detect or
+  subtract the scrollbar directly (no reliable cross-browser way to do
+  that in CSS alone) — confirmed ~11px of spare room at every width
+  from 320–430px with the adjusted formula, so it holds even on a
+  desktop browser resized narrow (this project's own test method) and,
+  with more room still, on an actual phone (no reserved scrollbar
+  space there at all).
+- **Clamped 20px–34px.** 34px is the mockup's original size, reached
+  once a phone is wide enough (~460px+) that the fluid formula would
+  otherwise exceed it — matches "17"'s same reasoning. 20px is a floor
+  for the narrow extreme (e.g. a zoomed-in phone browser) so the name
+  never shrinks to the point of being hard to read; below that, it
+  wraps instead (same graceful fallback as "17", just a lower trigger
+  point).
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`, cloning the `<h1>` with
+  `white-space: nowrap` to measure its true one-line width against the
+  actual available column width (`h1.clientWidth`) at each size —
+  confirmed fits (not just "looks like it fits") at 320, 360, 375, 390,
+  414, 430, 460 and 480px, all with ≥11px of margin.
+  - Screenshots at 320px and 390px: one line, sized proportionately
+    (not too small at 320px, not oversized at 390px).
+  - 1440px: pixel-identical to "17"/"16"/original — desktop was never
+    touched by any of the three hero entries.
 
 ### Open
 
