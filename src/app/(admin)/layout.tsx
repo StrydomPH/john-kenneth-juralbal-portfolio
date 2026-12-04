@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import { inter, spaceGrotesk } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "../globals.css";
 
 // The second of the two root layouts (see (marketing)/layout.tsx) —
-// deliberately bare: no Header, no public nav, no Footer, no theme
-// toggle. /admin is a private tool for one person, not a page anyone
-// else ever sees, so it doesn't need the public site's chrome. Pages
-// under here add their own "Signed in as ___ · Sign out" line instead.
+// deliberately bare: no public Header/nav/Footer. /admin is a private
+// tool for one person, not a page anyone else ever sees, so it doesn't
+// need the public site's chrome. Each admin page builds its own header
+// (AdminHeader.tsx) instead.
+//
+// It does share the public site's ThemeProvider (and localStorage key),
+// per the mockup canvas's admin page having both a light and a dark
+// artboard — picking a theme on either side of the site carries over
+// to the other.
 //
 // noindex: this area should never show up in search results — it's
 // not public content, and 09-seo-accessibility-performance.md's SEO
@@ -32,9 +38,22 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="bg-bg text-text min-h-screen font-sans antialiased">
-        {children}
+    // suppressHydrationWarning: see (marketing)/layout.tsx — next-themes
+    // sets .dark on <html> before React hydrates.
+    <html
+      lang="en"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="bg-surface text-text min-h-screen font-sans antialiased">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

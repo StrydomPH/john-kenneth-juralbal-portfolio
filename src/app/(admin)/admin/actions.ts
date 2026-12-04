@@ -89,7 +89,7 @@ export async function createProject(
   }
 
   revalidateProjectPages(v.slug);
-  redirect("/admin");
+  redirect("/admin?saved=1");
 }
 
 export async function updateProject(
@@ -137,9 +137,12 @@ export async function updateProject(
   }
 
   revalidateProjectPages(v.slug);
-  redirect("/admin");
+  redirect("/admin?saved=1");
 }
 
+// Also reachable from the editor's own Delete project card
+// (ProjectForm.tsx), not just the list — so this redirects itself,
+// instead of leaving the editor page to render a now-missing project.
 export async function deleteProject(formData: FormData) {
   const supabase = await requireUser();
   const id = formData.get("id");
@@ -150,6 +153,7 @@ export async function deleteProject(formData: FormData) {
   if (error) throw new Error(error.message);
 
   revalidateProjectPages(typeof slug === "string" ? slug : undefined);
+  redirect("/admin");
 }
 
 export async function togglePublished(formData: FormData) {

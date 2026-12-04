@@ -87,11 +87,12 @@ npm run format:check    # Prettier, check only
 - **Colors only from theme tokens** — `bg`, `surface`, `border`, `text`,
   `muted`, `accent`, `on-accent`, `accent-strong`, `chip`/`chip-text`,
   `band`, `ring`, `pill-text`, `callout`, `band-ink`/`band-muted`/
-  `band-border` — defined once in `globals.css` for light and dark. No
-  hex codes typed into a component; values are in
-  `docs/reference_md/00-overview.md` and (for `ring`/`pill-text`/
-  `callout`/`band-ink`/`band-muted`/`band-border`, which aren't in that
-  spec table) `docs/mockup-reference.md`.
+  `band-border`, `danger`/`danger-bg`/`danger-border`/`on-danger`,
+  `shot`/`draft`/`switch-off`/`scrim` — defined once in `globals.css`
+  for light and dark. No hex codes typed into a component; values are
+  in `docs/reference_md/00-overview.md` and (for everything after
+  `band-border`, which isn't in that spec table — including the whole
+  admin area) `docs/mockup-reference.md`.
 - One accent blue, no other hues. Space Grotesk for headings, Inter for
   body text, both loaded via `next/font`.
 - Radii: `rounded-[10px]` for buttons/inputs, `rounded-2xl` for cards,

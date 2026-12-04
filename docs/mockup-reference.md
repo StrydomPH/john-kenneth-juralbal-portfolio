@@ -8,12 +8,15 @@ left general (exact radii, paddings, font sizes per breakpoint). Where the
 two disagree, prefer this file — it's the real design, not a description
 of it.
 
-The canvas has 6 artboards: `Main` (phone, light/dark) and `MainDesktop`
-(desktop, light/dark) are the same component with `phone`/`dark` props;
-`CaseStudy` (phone, light/dark) is the case study page. There's no
-separate desktop case study artboard — the case study's one-column
-`max-w-[800px]` layout is the same at every width (matches
-`05-case-study-pages.md`).
+The canvas has 12 artboards across two pages. "Portfolio": `Main` (phone,
+light/dark) and `MainDesktop` (desktop, light/dark) are the same
+component with `phone`/`dark` props; `CaseStudy` (phone, light/dark) is
+the case study page. There's no separate desktop case study artboard —
+the case study's one-column `max-w-[800px]` layout is the same at every
+width (matches `05-case-study-pages.md`). "Admin (Phase 2)" (added
+2026-12-04, see the "Admin" section below): `AdminLogin`,
+`AdminProjects`/`AdminProjectsDesktop`, `AdminEditor`/
+`AdminEditorDesktop`/`AdminEditorDesktopDark`.
 
 ## Colors
 
@@ -256,3 +259,134 @@ Space Grotesk, phone 26px / desktop 36px, `letter-spacing: -0.01em`.
   mockup's `auto-fit, minmax(140px, 1fr)` — same reasoning as the
   projects grid (05-case-study-pages.md states the column counts
   directly).
+
+## Admin (spec 11 — restyled from the canvas's "Admin (Phase 2)" page)
+
+Six artboards, read 2026-12-04: `AdminLogin` (phone), `AdminProjects` /
+`AdminProjectsDesktop` (the list, phone and desktop), `AdminEditor` /
+`AdminEditorDesktop` / `AdminEditorDesktopDark` (the editor). Each is one
+component with `dark`/`phone` props, same pattern as `Main`/`MainDesktop`.
+Colors match `globals.css`'s existing admin tokens except two the mockup
+draws slightly differently (now fixed — see "Token changes" below), plus
+four new tokens the mockup needs that spec 11 never did: `shot` (image
+placeholder boxes), `draft` (the Draft status pill's background — its
+text is `muted`), `switch-off` (the Published switch's "off" track) and
+`scrim` (the delete dialog's backdrop).
+
+- **Shell** (`AdminHeader.tsx`, shared by the list and the editor): `bg`
+  background, `border-bottom: 1px solid border`, `min-height: 60px`,
+  `padding: 10px 20px`, content capped at **1120px** on the list and
+  **1200px** on the editor (two different widths, not a shared
+  constant — matches the two artboards exactly). JK badge 32px, 8px
+  radius (shape note above), accent bg. "Admin" in Space Grotesk 700,
+  16px. "View site ↗" / "View page ↗" link: `muted`, 14px — the list
+  links to `/`, the editor links to the project's own case study page.
+  Theme toggle (not in the mockup; added per the user's choice) sits
+  between that link and "Sign out" (outline button, 10px radius).
+- **Sign in** (`AdminLogin.dc.html`): centered on `surface`. Card:
+  `max-width: 400px`, `padding: 28px 22px`, 16px radius, `bg`
+  background. JK badge 40px. h1 26px, `letter-spacing: -0.01em`.
+  Inputs 48px tall, 16px text. Full-width accent button, 44px min.
+  Muted note box below the form ("Sign-ups are turned off…"), `surface`
+  background, 13px. "← Back to portfolio" link under the card, `muted`,
+  15px. The theme toggle sits top-right of the page, not in the card.
+- **Projects list** (`AdminProjects.dc.html` / `…Desktop.dc.html`): h1
+  28px phone / 34px desktop. Count line ("N published · M draft"),
+  `muted`, 15px. "+ New project": full width on phone, accent bg.
+  - *Phone*: one card per project, 14px radius, `bg` background,
+    `padding: 14px`. Row: 64×48 thumbnail (`shot` placeholder or the
+    cover image), title (15px/600), `/projects/slug · #n` (`muted`,
+    13px), status pill. Then a 2-column grid: Edit (accent outline,
+    1.5px) and Publish/Unpublish (bordered). Then a row: 44px up/down
+    icon buttons (SVG chevrons, 40% opacity when disabled) and a
+    Delete text button pushed to the right with `margin-left: auto`.
+  - *Desktop*: one table, `border: 1px solid border`, 14px radius.
+    Header row: `grid-template-columns: 3fr 2fr 120px 110px 300px`
+    (Project / Address / Status / Order / Actions), 12px/600/uppercase/
+    `muted`. Each row repeats those columns: 64×44 thumbnail + title,
+    `/projects/slug` (`muted`), status pill, 40px up/down buttons,
+    then Edit/Publish/Delete right-aligned.
+  - **Status pill**: `Published` → `chip`/`chip-text` (reused, same
+    values as the public site's tag chips). `Draft` → `draft`
+    background, `muted` text. `border-radius: 999px`, `padding: 4px
+    10px`, 12px/600.
+  - **Delete confirm**: a dialog, not inline — `max-width: 420px`,
+    16px radius, `bg` background, over a `scrim` backdrop. Title 22px,
+    body `muted`, then a 2-column grid: bordered Cancel and a solid
+    `danger`/`on-danger` Delete button. Built with the native
+    `<dialog>` element (`showModal()`/`close()`), not a hand-rolled
+    overlay — free focus trap and Esc-to-close. Portaled to
+    `document.body` since the editor's copy of this dialog would
+    otherwise sit inside that page's own big `<form>`, and a `<form>`
+    can't nest inside another one.
+  - Footnote below the list, `muted`, 14px: "Only published projects
+    appear on the site…"
+- **Editor** (`AdminEditor.dc.html` / `…Desktop(Dark).dc.html`): "←
+  All projects" link above the h1. h1 26px phone / 32px desktop, plus
+  the same status pill as the list, reflecting the project's state as
+  of page load (a toggle inside the Visibility card only takes effect
+  on Save, same as the mockup). Two columns above `lg:` (`flex: 999 1
+  620px` main / `flex: 1 1 320px` sidebar); stacked below it. Every
+  card: `bg` background, `border: 1px solid border`, 14px radius,
+  `padding: 18px`, h2 17px/600.
+  - **Basics**: Title, Page address (a `/projects/` prefix chip inside
+    the same 46px-tall bordered box as the input, not a separate
+    label), Card summary (textarea + a `muted` 13px hint line), then a
+    2-column grid for Role/Status/Status note/Started.
+  - **Tech stack**: chips (`chip`/`chip-text`, 8px radius, a ×
+    remove button sized to a 32px tap target inside the chip) plus an
+    Add input/button row, then the Stack details field.
+  - **Links**: Demo video / Live site / GitHub repository, each a plain
+    labeled URL input with a placeholder instead of a default value.
+  - **Case study**: a "Markdown" label top-right. Below `md:`, a
+    2-segment Write/Preview tab control (`surface` track, `bg` behind
+    the active tab) swaps between the `<textarea>` and the
+    `CaseStudyBody` preview; at `md:` and up both show side by side
+    and the tabs are hidden.
+  - **Visibility** (sidebar): the Published control is a 48×28 pixel
+    switch (`role="switch"`), not a checkbox — accent when on,
+    `switch-off` when off, a white 22px thumb that slides between
+    `justify-start`/`justify-end`. "Show on the home page" (`featured`)
+    stays a real checkbox underneath. Order is a narrow (72px) number
+    input. Save/Cancel live in this card at `lg:` and up; below that
+    they move to a sticky bottom bar (`bg` background, `border-top`,
+    two-column grid) so they're reachable without scrolling back up.
+  - **Cover image**: a 16:9 `shot`-colored box (the image itself, once
+    set) plus a "Replace image"/"Add cover image" button. The mockup
+    also shows an alt-text field here; skipped, since `Project` has no
+    cover-alt column — only the case study's screenshot `alt` fields
+    exist.
+  - **Screenshots**: the mockup shows a thumbnail, a one-line caption
+    and an edit-pencil icon per row; built instead with a
+    thumbnail, an inline Replace/Upload control, and separate Alt
+    text/Caption inputs, since the real data needs both fields
+    editable, not just viewable.
+  - **Delete project**: `danger-border` instead of `border`, same
+    Delete confirm dialog as the list (outline-styled here, since it's
+    the card's only control rather than a quiet row action).
+  - A "Saved" status toast appears after a successful save — built as
+    a query param (`/admin?saved=1`, set by `createProject`/
+    `updateProject`'s redirect) read on the list page, matching the
+    mockup's post-save message but shown after landing back on the
+    list rather than as in-place state on the editor (both actions
+    already redirected to `/admin` before this restyle).
+
+### Token changes
+
+- `danger` (dark): `#fca5a5` → `#f87171`, matching the mockup exactly.
+- `danger-border`: `#fecaca` → `#f3c7c7` (light), `#7f1d1d` → `#5b2430`
+  (dark).
+- New: `shot` (`#e3edfa` / `#14294a`), `draft` (`#eef1f5` / `#1a2840`),
+  `switch-off` (`#b8c6da` / `#33496b`), `on-danger` (`#ffffff` /
+  `#1a0505`), `scrim` (`rgb(5 12 28 / 0.55)`, same value both themes —
+  it sits over whichever background is showing, not on one).
+
+### Deliberate deviations from the mockup
+
+- **Status** stays a free-text input, not the mockup's 3-option
+  select — real rows hold values like "In development" plus a
+  separate `statusNote`, which the mockup's version doesn't have room
+  for.
+- The mockup's sample email (`kennethjuralbal@gmail.com`) and password
+  text on the sign-in artboard are mockup placeholders, not copied into
+  the real form.

@@ -1223,3 +1223,123 @@ all of it against the real database — not just a build check.
 - Real-phone check still needed (standing item) — now also covers
   whether the admin form is usable on a phone, though it's a one-person
   tool so this matters less than the public site.
+
+## 11 · Admin restyle from mockup (follow-up to Steps 2–6)
+
+### What was built
+
+The user added an "Admin (Phase 2)" page to the Portfolio Mockups canvas
+(six artboards: sign in, projects list phone/desktop, editor phone/
+desktop light/dark) and asked to make it a reference. `docs/
+mockup-reference.md` now has a full "Admin" section with exact values;
+every admin screen was rebuilt to match it:
+
+- **Theme toggle in the admin area**, reusing the existing
+  `ThemeToggle.tsx` unchanged — the mockup draws both a light and a
+  dark artboard but no toggle button, so where it lives was the user's
+  call (chosen: admin header + sign-in page corner). `(admin)/layout.tsx`
+  now wraps children in the same `next-themes` `ThemeProvider` as the
+  public site, sharing its saved choice.
+- **`AdminHeader.tsx`** (new): the JK badge/"Admin"/View link/theme
+  toggle/Sign out row, shared by the list and both editor pages.
+- **`StatusPill.tsx`** (new): the Published/Draft pill, shared by the
+  list rows and the editor's h1.
+- **`admin/page.tsx`**: phone cards below `md:`, the mockup's table at
+  `md:` and up, both built from one `projects.map` — not two separate
+  queries or branches.
+- **`DeleteProjectButton.tsx`**: replaced `confirm()` with a native
+  `<dialog>` (`showModal()`/`close()`), matching the mockup's modal
+  exactly (title, body text, Cancel, solid danger Delete). Portaled to
+  `document.body` via `createPortal` — the editor page now also
+  renders this component inside its own big `<form>`, and a `<form>`
+  can't validly nest inside another one; portaling the dialog out
+  avoids that entirely and matches how a native dialog's top-layer
+  rendering already behaves.
+- **`ProjectForm.tsx`**: rebuilt into the mockup's card layout (Basics/
+  Tech stack/Links/Case study in the main column, Visibility/Cover
+  image/Screenshots/Delete in the sidebar). Field `name`s are
+  unchanged, so `formDataToProjectInput` didn't need to change. New
+  interactive pieces: a chip editor for `stack` (still submits as one
+  comma-joined hidden input), a `role="switch"` control for
+  `published` (a hidden input only rendered when on, same as the old
+  checkbox's implicit "unchecked = absent" behavior), and Write/
+  Preview tabs for the Markdown body below `md:` (side-by-side above
+  it).
+- **`actions.ts`**: `createProject`/`updateProject` now redirect to
+  `/admin?saved=1` instead of `/admin`, so the list can show the
+  mockup's "Saved" toast after landing back on it. `deleteProject` now
+  redirects to `/admin` itself (it didn't redirect before) — it's
+  reachable from the editor's own Delete card now, not just the list,
+  so the user needs somewhere to land once the page they were on is
+  gone.
+- **Tokens** (`globals.css`): added `shot`/`draft`/`switch-off`/
+  `on-danger`/`scrim`, and corrected `danger` (dark)/`danger-border`
+  (both themes) to the mockup's actual values — spec 11 had picked
+  reasonable-looking values at the time, without a mockup to check
+  against yet.
+
+### Decisions and why
+
+- **Reused `DeleteProjectButton` in the editor's Delete card** (outline
+  variant) instead of writing a second delete-confirm component — same
+  dialog, same Server Action, just a different trigger style, so one
+  `variant` prop covers both.
+- **Status stays free text**, not the mockup's 3-option `<select>` —
+  real rows need values like "In development" plus a separate
+  `statusNote`, which the mockup's simplified version has no room for.
+  Documented in `mockup-reference.md` as a deliberate deviation.
+- **No cover-image alt field** — the mockup draws one, but `Project`
+  has no cover-alt column; only the case study's screenshot `alt`
+  fields exist, and adding a column for one field this form would be
+  the only user of felt like scope the user didn't ask for.
+- **Screenshot rows keep inline Alt text/Caption inputs** instead of
+  the mockup's single-line-plus-pencil-icon design — both fields need
+  to be *editable* here, not just visible.
+
+### Interview answers
+
+- *What should "make it a reference" cover?* Document it in
+  `mockup-reference.md` **and** restyle the admin to match — not
+  documentation only.
+- *Where should the theme toggle live, since the mockup has no button
+  for it?* In the admin header (next to Sign out) and on the sign-in
+  page, reusing the existing component and its saved localStorage
+  choice.
+
+### Verified live
+
+All of the following against `npm run dev` with the real Supabase
+project (Playwright, 390px and 1440px, both themes):
+
+- Sign in renders per the mockup in both themes; theme choice persists
+  across navigation (shared localStorage key with the public site).
+- The list shows cards on phone and the table on desktop, built from
+  the same data; status pills, thumbnails (real cover image or the
+  `shot` placeholder) all correct.
+- The delete-confirm dialog matches the mockup pixel-for-pixel
+  (scrim, card, Cancel/Delete) and Cancel closes it.
+- The editor's tech-stack chips add and remove correctly (hidden
+  `stack` input stays a comma-joined string underneath).
+- The phone Write/Preview tabs switch the Markdown textarea and the
+  live `CaseStudyBody` preview correctly.
+- A full save round-trip on the real `urs-payroll` project (added a
+  tech-stack chip, saved, removed it, saved again) correctly redirected
+  to `/admin?saved=1`, showed the "Saved" toast, and left the public
+  home page unaffected.
+- Confirmed the pre-existing `Date.now()` Cache Components dev-mode
+  console warning on `/admin` and `/admin/projects/[id]/edit` already
+  existed before this restyle (checked against the unmodified code via
+  `git stash`) — not a regression introduced here, and `npm run build`
+  still produces a clean production build with both routes correctly
+  marked fully dynamic (`ƒ`), so this doesn't show in production.
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+
+### Open
+
+- The cover-image/screenshot NAT64/SSRF local-network limitation noted
+  in the previous section is unrelated to this restyle and still
+  stands as its own open item.
+- No new open items from this pass — the sticky phone Save/Cancel bar,
+  the switch control, and the dialog-based delete confirm were all
+  exercised live above.
