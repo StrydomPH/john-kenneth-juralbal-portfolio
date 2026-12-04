@@ -1674,6 +1674,13 @@ None.
 
 ## 16 · Phone hero reorder
 
+**Superseded by "17" below:** the photo+name pairing this section
+describes didn't survive the follow-up — the name doesn't fit on one
+line beside a 96px photo at any readable size, so 17 moved the photo
+back beside the pill (the mockup's original pairing) and gave the name
+its own full-width row instead. Left as-is below for the history of
+*why* the first attempt was tried.
+
 ### What was built
 
 User feedback on the live phone layout: the hero felt out of order —
@@ -1729,6 +1736,77 @@ buttons.
   - 1440px: pixel-identical to before the change — pill above the name,
     line, buttons on the left; photo centered on the right across all
     four rows.
+
+### Open
+
+None.
+
+## 17 · Phone hero name, single line
+
+### What was built
+
+Follow-up to "16": the user asked to keep the name on a single line on
+phones. Measured against the actual rendered text first rather than
+guessing — "John Kenneth L. Juralbal" at the mockup's 34px needs ~390px
+of its own just for the text, which doesn't fit even across the
+section's *full* content width (~350px at a 390px viewport), let alone
+the ~220px column beside a 96px photo. Presented the trade-off to the
+user (shrink to ~19–20px to stay beside the photo, or give the name its
+own full-width row at ~30px, or accept wrapping) — they picked the
+full-width row.
+
+`src/components/Hero.tsx`, phone layout only (desktop `md:` untouched):
+- Photo moved back beside the pill/location (col 2/row 1) — the
+  mockup's original pairing from before "16".
+- `<h1>` is now its own full-width row below that (`[grid-column:1/3]
+  row-start-2`), sized at **30px** (down from 34px), `leading-[1.15]`.
+- The line moved to row 3, actions to row 4 (unchanged from "16").
+
+### Decisions and why
+
+- **30px, not 34px, measured not eyeballed.** Cloned the real `<h1>`
+  into the page with `white-space: nowrap` and measured its natural
+  width via Playwright (`getBoundingClientRect`) before picking a size —
+  389.78px wide at 34px, against ~350px of available content width at a
+  390px viewport. 30px (389.78 × 30⁄34 ≈ 344px) clears that with a few
+  px to spare.
+- **No `whitespace-nowrap` on the `<h1>`.** First attempt added it as a
+  belt-and-suspenders guarantee of one line. Tested at 360px (CLAUDE.md's
+  390px baseline, but the previous spec's own stretch check) and it
+  clipped the last letter of "Juralbal" and forced a horizontal
+  scrollbar on the whole page (`document.documentElement.scrollWidth`
+  364px against a 360px viewport) — the 30px size has enough margin at
+  390px but not at every narrower width. Removing `nowrap` lets the name
+  fall back to wrapping (confirmed clean 2-line wrap at 360px, no
+  overflow) instead of ever clipping or causing scroll. Single line is
+  only promised at the 390px baseline `CLAUDE.md` actually designs for;
+  below that, a graceful 2-line fallback beats a broken one-line clip.
+- **DOM order reverted to pill-before-name** (undoing "16"'s
+  h1-before-pill change). That reorder was justified by the name sitting
+  visually beside the photo; now that the pill is back beside the photo
+  and the name is its own row below, DOM order matches visual order
+  exactly again on both phone and desktop — removing the
+  visual/reading-order mismatch "16" introduced on desktop, not just
+  restoring the original.
+- **Photo's row span stayed `row-[1/5]`** — still 4 rows on desktop
+  (pill, name, line, actions), unchanged by this entry.
+- **`docs/mockup-reference.md`** updated in place (not append-only like
+  this file) since it's a living reference, not a log: the Hero phone
+  entry now documents the 30px override with the actual measurement,
+  replacing "16"'s now-incorrect note about the photo/name pairing.
+
+### Verified
+
+- `npx tsc --noEmit`, `npm run lint`, `npm run format:check` and
+  `npm run build` all pass.
+- Via Playwright against `npm run dev`:
+  - 390px: `<h1>` renders on one line, `document.documentElement.
+    scrollWidth` (375px) stays under the 390px viewport — no horizontal
+    overflow.
+  - 360px: wraps cleanly to 2 lines ("John Kenneth L. / Juralbal"), no
+    clipping, no horizontal scrollbar.
+  - 1440px: pixel-identical to before this entry and before "16" —
+    confirms desktop was never touched by either change.
 
 ### Open
 

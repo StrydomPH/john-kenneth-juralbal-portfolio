@@ -69,15 +69,19 @@ that as the mockup's own inconsistency rather than a rule to copy.
 
 **Phone:** `padding: 28px 20px 24px`, `gap: 20px` down the whole section.
 - Row: 96px photo circle (ring bg, 86px image inset, 2px border in `bg`
-  color) + pill/location stack, `gap: 16px`. **Overridden per the user's
-  own request (docs/build-notes.md "16"):** the photo instead pairs with
-  the `<h1>`, and the pill/location row moves below both — don't "fix"
-  this back to match the mockup.
+  color) + pill/location stack, `gap: 16px`.
 - Pill: `padding: 5px 10px`, `radius: 999px` (fully round), `bg: pill`,
   `color: pillText`, 13px/weight 600, with a 7px dot.
 - Location: 14px, `muted`.
-- `<h1>`: Space Grotesk 700, **34px**, `line-height: 1.08`,
-  `letter-spacing: -0.02em`.
+- `<h1>`: Space Grotesk 700, **34px → 30px on phones only**, `line-height:
+  1.08 → 1.15`, `letter-spacing: -0.02em`. **Overridden per the user's
+  own request (docs/build-notes.md "17"):** the full name doesn't fit on
+  one line at 34px even across the section's full width, so the phone
+  size dropped to 30px and the name became its own full-width row
+  (below the photo+pill row, above the line) instead of being paired
+  with the line in one block. Desktop keeps the mockup's 60px untouched.
+  Don't "fix" the phone size back to 34px — it was measured, not
+  eyeballed (34px needs ~390px of its own just for the text).
 - Line under h1: 17px, `line-height: 1.55`, `muted`.
 - Buttons: 2-column grid, `gap: 10px`, `padding: 14px 8px`, `radius:
   10px`. "View projects" = accent fill; "Resume" = 1.5px border outline.

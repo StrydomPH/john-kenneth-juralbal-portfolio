@@ -11,12 +11,12 @@ export default function Hero() {
   return (
     <Container>
       <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-5 pt-7 pb-6 md:grid-cols-[minmax(0,1fr)_280px] md:gap-x-16 md:pt-[88px] md:pb-16">
-        {/* Photo: col 1/row 1 on phones, beside the name; moves to col 2
-            and spans all four content rows on md:, centered beside the
-            text block. `row-[1/5]` (not row-start + row-span) because
-            Tailwind's row-span-* utility sets the whole grid-row
-            shorthand and would silently cancel row-start-1 depending on
-            class order. */}
+        {/* Photo: col 1/row 1 on phones, beside the pill/location; moves
+            to col 2 and spans all four content rows on md:, centered
+            beside the text block. `row-[1/5]` (not row-start + row-span)
+            because Tailwind's row-span-* utility sets the whole
+            grid-row shorthand and would silently cancel row-start-1
+            depending on class order. */}
         <div className="bg-ring col-start-1 row-start-1 flex size-24 items-center justify-center rounded-full md:col-start-2 md:row-[1/5] md:size-[280px] md:self-center">
           <Image
             src="/profile.png"
@@ -33,20 +33,14 @@ export default function Hero() {
           />
         </div>
 
-        {/* Name: beside the photo on phones (user's requested reorder —
-            the mockup paired it with the pill/location instead), row 1
-            next to the photo and vertically centered on it; moves below
-            the pill on md:, where the mockup's order is unchanged. DOM
-            order (ahead of the pill) also means a screen reader meets
-            the page's heading before the status pill, not after. */}
-        <h1 className="col-start-2 row-start-1 self-center text-[34px] leading-[1.08] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:self-auto md:text-[60px] md:leading-[1.04]">
-          John Kenneth L. Juralbal
-        </h1>
-
-        {/* Pill + location: below the photo+name row on phones. Location
-            only exists in the mockup's phone artboard — the desktop one
-            drops it, so it's md:hidden here rather than invented. */}
-        <div className="[grid-column:1/3] row-start-2 flex flex-wrap items-center gap-x-3 gap-y-2 md:[grid-column:1/2] md:row-start-1 md:flex-col md:items-start md:gap-2">
+        {/* Pill + location: beside the photo on phones (back to the
+            mockup's pairing — the full name doesn't fit on one line in
+            the ~220px column next to a 96px photo at any readable size,
+            so the name gets its own full-width row below instead).
+            Location only exists in the mockup's phone artboard — the
+            desktop one drops it, so it's md:hidden here rather than
+            invented. */}
+        <div className="col-start-2 row-start-1 flex flex-col items-start gap-2 md:col-start-1 md:flex-col md:items-start md:gap-2">
           <p className="bg-chip text-pill-text flex items-center gap-1.5 rounded-full px-2.5 py-[5px] text-[13px] font-semibold md:px-3 md:py-1.5 md:text-sm">
             <span
               aria-hidden="true"
@@ -64,10 +58,24 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Line under the name. col-[1/3] (not col-span-2 + col-start-1)
-            for the same reason as the photo's row placement above —
-            col-span and col-start both touch grid-column and would
-            fight each other. */}
+        {/* Name: its own full-width row on phones — 30px (down from the
+            mockup's 34px) is what actually fits "John Kenneth L.
+            Juralbal" on one line at a 390px viewport (the project's
+            mobile-first baseline, CLAUDE.md); 34px needs ~390px of its
+            own even across the *full* content width, let alone squeezed
+            beside the photo. No `whitespace-nowrap`: on a narrower phone
+            (tested at 360px) the name is a few px wider than the
+            column, and nowrap there clipped the last letter and forced
+            a horizontal scrollbar — letting it wrap back to 2 lines
+            below the 390px baseline is the safe fallback. col-[1/3]
+            (not col-span-2 + col-start-1) for the same reason as the
+            photo's row placement above — col-span and col-start both
+            touch grid-column and would fight each other. */}
+        <h1 className="[grid-column:1/3] row-start-2 text-[30px] leading-[1.15] font-bold tracking-[-0.02em] md:col-start-1 md:row-start-2 md:text-[60px] md:leading-[1.04]">
+          John Kenneth L. Juralbal
+        </h1>
+
+        {/* Line under the name. */}
         <p className="text-muted [grid-column:1/3] row-start-3 max-w-[560px] text-[17px] leading-[1.55] md:[grid-column:1/2] md:row-start-3 md:text-xl">
           Computer Engineering student building web apps with React, Node.js and
           PostgreSQL.
