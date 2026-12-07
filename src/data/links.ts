@@ -3,6 +3,6 @@
 export const links = {
   github: "https://github.com/StrydomPH",
   linkedin: "https://www.linkedin.com/in/john-kenneth-juralbal-3a318b278",
-  email: "kennethjuralbal@gmail.com",
+  email: "kennethjuralbal.dev@gmail.com",
   resume: "/resume.pdf",
 } as const;
